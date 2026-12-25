@@ -1,0 +1,324 @@
+---
+import { NAV } from '../data/site';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="site-header" id="site-header">
+  <div class="header-inner container">
+    <a href="/" class="brand" aria-label="jay.log 홈으로">
+      <Logo size={28} class="brand-mark" />
+      <span class="brand-text">jay<span class="brand-dot">.</span>log</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="주요 메뉴">
+      {
+        NAV.map((item) => (
+          <a
+            href={item.href}
+            class:list={['nav-link', { 'is-active': isActive(item.href) }]}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="search-trigger" data-search-open aria-label="글 검색">
+        <Icon name="search" size={15} />
+        <span class="search-label">검색</span>
+        <kbd data-search-kbd>⌘K</kbd>
+      </button>
+      <ThemeToggle />
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-label="메뉴 열기"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav aria-label="모바일 메뉴" class="mobile-nav">
+      {
+        NAV.map((item) => (
+          <a
+            href={item.href}
+            class:list={['mobile-link', { 'is-active': isActive(item.href) }]}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+    <button type="button" class="mobile-search" data-search-open>
+      <span class="mobile-search-left">
+        <Icon name="search" size={16} />
+        글 검색
+      </span>
+      <kbd data-search-kbd>⌘K</kbd>
+    </button>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--surface-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(1.35);
+    backdrop-filter: blur(16px) saturate(1.35);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color 0.25s var(--ease),
+      box-shadow 0.25s var(--ease);
+  }
+
+  .site-header.is-scrolled {
+    border-bottom-color: var(--border);
+    box-shadow: 0 10px 30px -24px rgba(0, 0, 0, 0.45);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: var(--header-h);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: none;
+    border-radius: 10px;
+    padding: 0.2rem 0.25rem;
+    margin-left: -0.25rem;
+  }
+
+  .brand-mark {
+    border-radius: 8px;
+    box-shadow: 0 6px 16px -8px rgba(15, 118, 110, 0.55);
+  }
+
+  .brand-text {
+    font-family: var(--font-mono);
+    font-size: 1.04rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .brand-dot {
+    color: var(--amber);
+  }
+
+  .nav-desktop {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 1.05rem;
+  }
+
+  .nav-link {
+    padding: 0.42rem 0.78rem;
+    border-radius: 9px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition:
+      color 0.18s var(--ease),
+      background-color 0.18s var(--ease);
+  }
+
+  .nav-link:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .nav-link.is-active {
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+  }
+
+  .search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 36px;
+    padding: 0 0.5rem 0 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-subtle);
+    font-size: 0.85rem;
+    box-shadow: var(--shadow-sm);
+    transition:
+      border-color 0.18s var(--ease),
+      color 0.18s var(--ease),
+      background-color 0.18s var(--ease);
+  }
+
+  .search-trigger:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .search-trigger kbd {
+    margin-left: 0.25rem;
+  }
+
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: var(--text-muted);
+  }
+
+  .menu-toggle:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .mobile-menu {
+    display: none;
+  }
+
+  @media (max-width: 880px) {
+    .nav-desktop {
+      display: none;
+    }
+
+    .menu-toggle {
+      display: inline-flex;
+    }
+
+    .search-label {
+      display: none;
+    }
+
+    .search-trigger {
+      padding: 0 0.55rem;
+      gap: 0.3rem;
+    }
+
+    .mobile-menu:not([hidden]) {
+      display: block;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      padding: 0.65rem 1.25rem 1.2rem;
+    }
+
+    .mobile-nav {
+      display: grid;
+      gap: 2px;
+    }
+
+    .mobile-link {
+      display: block;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .mobile-link.is-active {
+      color: var(--accent-strong);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .mobile-search {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 0.6rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .mobile-search-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .search-trigger kbd {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const header = document.getElementById('site-header');
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+
+  const onScroll = () => {
+    header?.classList.toggle('is-scrolled', window.scrollY > 6);
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const setMenu = (open: boolean) => {
+    if (!toggle || !menu) return;
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+  };
+
+  toggle?.addEventListener('click', () => {
+    setMenu(menu?.hidden ?? false);
+  });
+
+  menu?.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('a') || target?.closest('[data-search-open]')) setMenu(false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setMenu(false);
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 880) setMenu(false);
+  });
+</script>

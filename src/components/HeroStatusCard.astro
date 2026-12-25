@@ -1,0 +1,315 @@
+---
+import { formatDotDate } from '../lib/format';
+
+interface Props {
+  totalPosts: number;
+  totalSeries: number;
+  totalTags: number;
+  totalMinutes: number;
+  lastPublished: Date | null;
+}
+
+const { totalPosts, totalSeries, totalTags, totalMinutes, lastPublished } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<aside class="status-card fade-up" style="animation-delay: 140ms" aria-label="블로그 현황">
+  <div class="status-top">
+    <span class="status-title">블로그 현황</span>
+    <span class="status-live">
+      <span class="live-dot" aria-hidden="true"></span>
+      운영 중
+    </span>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-num mono">{pad(totalPosts)}</span>
+      <span class="stat-label">발행한 글</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num mono">{pad(totalSeries)}</span>
+      <span class="stat-label">시리즈</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num mono">{pad(totalTags)}</span>
+      <span class="stat-label">태그</span>
+    </div>
+  </div>
+
+  <div class="rows">
+    <div class="row">
+      <span class="row-label">최근 발행</span>
+      <span class="row-value mono">{lastPublished ? formatDotDate(lastPublished) : '준비 중'}</span>
+    </div>
+    <div class="row">
+      <span class="row-label">전체 읽는 시간</span>
+      <span class="row-value mono">약 {totalMinutes}분</span>
+    </div>
+  </div>
+
+  <div class="flow" aria-label="Build, Ship, Write">
+    <div class="flow-step">
+      <span class="flow-dot dot-teal" aria-hidden="true"></span>
+      <span class="flow-name mono">Build</span>
+    </div>
+    <span class="flow-connector" aria-hidden="true"></span>
+    <div class="flow-step">
+      <span class="flow-dot dot-cobalt" aria-hidden="true"></span>
+      <span class="flow-name mono">Ship</span>
+    </div>
+    <span class="flow-connector" aria-hidden="true"></span>
+    <div class="flow-step">
+      <span class="flow-dot dot-amber" aria-hidden="true"></span>
+      <span class="flow-name mono">Write</span>
+    </div>
+  </div>
+
+  <div class="topo" aria-hidden="true">
+    <svg viewBox="0 0 320 62" xmlns="http://www.w3.org/2000/svg">
+      <path class="topo-path" d="M16 24 H304" stroke-dasharray="4 6" />
+      <circle cx="16" cy="24" r="4.5" class="n-on" />
+      <circle cx="88" cy="24" r="4.5" class="n-off" />
+      <circle cx="160" cy="24" r="4.5" class="n-off" />
+      <circle cx="232" cy="24" r="5" class="n-amber" />
+      <circle cx="304" cy="24" r="4.5" class="n-on" />
+      <text x="16" y="48" text-anchor="middle" class="topo-label">메모</text>
+      <text x="88" y="48" text-anchor="middle" class="topo-label">초안</text>
+      <text x="160" y="48" text-anchor="middle" class="topo-label">검사</text>
+      <text x="232" y="48" text-anchor="middle" class="topo-label">검수</text>
+      <text x="304" y="48" text-anchor="middle" class="topo-label">발행</text>
+    </svg>
+  </div>
+
+  <p class="status-foot mono">astro 5 · static build · 0 server</p>
+</aside>
+
+<style>
+  .status-card {
+    position: relative;
+    padding: 1.35rem 1.45rem 1.1rem;
+    border-radius: 22px;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .status-card::before {
+    content: '';
+    position: absolute;
+    top: -70px;
+    right: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-soft), transparent 68%);
+    pointer-events: none;
+  }
+
+  .status-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .status-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.005em;
+  }
+
+  .status-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.18rem 0.58rem;
+    border-radius: 999px;
+    background: var(--success-soft);
+    color: var(--success-ink);
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 45%, transparent);
+    animation: live-pulse 2.6s ease-out infinite;
+  }
+
+  @keyframes live-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 45%, transparent);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 7px transparent;
+    }
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding-block: 0.95rem 0.9rem;
+    border-block: 1px solid var(--border);
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .stat-num {
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    color: var(--text);
+  }
+
+  .stat:first-child .stat-num {
+    color: var(--accent-strong);
+  }
+
+  .stat-label {
+    font-size: 0.77rem;
+    color: var(--text-subtle);
+  }
+
+  .rows {
+    display: grid;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.52rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+
+  .row-label {
+    color: var(--text-muted);
+  }
+
+  .row-value {
+    font-size: 0.8rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.9rem 0 0.55rem;
+  }
+
+  .flow-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .flow-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .dot-teal {
+    background: var(--accent);
+  }
+
+  .dot-cobalt {
+    background: var(--cobalt);
+  }
+
+  .dot-amber {
+    background: var(--amber);
+  }
+
+  .flow-name {
+    font-size: 0.77rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .flow-connector {
+    flex: 1;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, var(--border-strong) 0 4px, transparent 4px 8px);
+  }
+
+  .topo {
+    margin-top: 0.15rem;
+  }
+
+  .topo svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .topo-path {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+    animation: dash-move 16s linear infinite;
+  }
+
+  @keyframes dash-move {
+    to {
+      stroke-dashoffset: -80;
+    }
+  }
+
+  .n-on {
+    fill: var(--accent);
+  }
+
+  .n-amber {
+    fill: var(--amber);
+  }
+
+  .n-off {
+    fill: var(--surface);
+    stroke: var(--border-strong);
+    stroke-width: 1.6;
+  }
+
+  .topo-label {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    fill: var(--text-subtle);
+  }
+
+  .status-foot {
+    margin-top: 0.55rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.71rem;
+    color: var(--text-subtle);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .topo-path,
+    .live-dot {
+      animation: none;
+    }
+  }
+</style>

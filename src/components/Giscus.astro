@@ -1,0 +1,187 @@
+---
+/**
+ * Giscus 댓글 자리.
+ * - 기본값(비활성): 읽는 사람에게는 짧은 안내만 보이고, 설정 방법은 접어 둡니다.
+ * - 활성화: .env(또는 GitHub Actions Variables)에
+ *   PUBLIC_GISCUS_ENABLED=true, PUBLIC_GISCUS_REPO, PUBLIC_GISCUS_REPO_ID,
+ *   PUBLIC_GISCUS_CATEGORY_ID 를 넣으면 이 글의 pathname을 기준으로 댓글이 붙습니다.
+ */
+const flag = import.meta.env.PUBLIC_GISCUS_ENABLED === 'true';
+const repo = import.meta.env.PUBLIC_GISCUS_REPO ?? '';
+const repoId = import.meta.env.PUBLIC_GISCUS_REPO_ID ?? '';
+const category = import.meta.env.PUBLIC_GISCUS_CATEGORY || 'Comments';
+const categoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID ?? '';
+const mapping = import.meta.env.PUBLIC_GISCUS_MAPPING || 'pathname';
+const reactions = import.meta.env.PUBLIC_GISCUS_REACTIONS || '1';
+const configured = Boolean(repo && repoId && categoryId);
+const enabled = flag && configured;
+---
+
+<section class="comments" id="comments" aria-labelledby="comments-title">
+  <div class="comments-head">
+    <h2 id="comments-title" class="comments-title">댓글</h2>
+  </div>
+
+  {
+    enabled ? (
+      <div class="giscus-wrap">
+        <div
+          id="giscus-container"
+          data-repo={repo}
+          data-repo-id={repoId}
+          data-category={category}
+          data-category-id={categoryId}
+          data-mapping={mapping}
+          data-reactions={reactions}
+        />
+      </div>
+    ) : (
+      <div class="comments-placeholder">
+        <p class="placeholder-main">
+          댓글 상자는 아직 열려 있지 않아요. GitHub Discussions에 연결하는 <strong>Giscus</strong>로 예약해 두었습니다.
+        </p>
+        <details class="setup">
+          <summary>연결 방법 보기 (블로그 운영자용)</summary>
+          <ol>
+            <li>저장소 <code>Settings → Features → Discussions</code>를 켭니다.</li>
+            <li><code>giscus.app</code>에서 저장소를 연결하고 <code>repoId</code>·<code>categoryId</code>를 확인합니다.</li>
+            <li>
+              <code>.env</code> 또는 GitHub Actions Variables에 아래 값을 넣으면 배포 때 자동으로 활성화됩니다.
+            </li>
+          </ol>
+          <pre><code>PUBLIC_GISCUS_ENABLED=true
+PUBLIC_GISCUS_REPO=jaehyuk-jay/jaehyuk-jay.github.io
+PUBLIC_GISCUS_REPO_ID=...
+PUBLIC_GISCUS_CATEGORY=Comments
+PUBLIC_GISCUS_CATEGORY_ID=...
+PUBLIC_GISCUS_MAPPING=pathname</code></pre>
+        </details>
+      </div>
+    )
+  }
+</section>
+
+<script>
+  const host = document.getElementById('giscus-container');
+  if (host) {
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-repo', host.dataset.repo ?? '');
+    script.setAttribute('data-repo-id', host.dataset.repoId ?? '');
+    script.setAttribute('data-category', host.dataset.category ?? 'Comments');
+    script.setAttribute('data-category-id', host.dataset.categoryId ?? '');
+    script.setAttribute('data-mapping', host.dataset.mapping ?? 'pathname');
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', host.dataset.reactions ?? '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'top');
+    script.setAttribute(
+      'data-theme',
+      document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+    );
+    script.setAttribute('data-lang', 'ko');
+    script.setAttribute('data-loading', 'lazy');
+    host.appendChild(script);
+
+    document.addEventListener('themechange', (event) => {
+      const theme = (event as CustomEvent<{ theme: string }>).detail?.theme === 'dark' ? 'dark' : 'light';
+      const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      frame?.contentWindow?.postMessage(
+        { giscus: { setConfig: { theme } } },
+        'https://giscus.app',
+      );
+    });
+  }
+</script>
+
+<style>
+  .comments {
+    margin-top: 3.25rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .comments-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  .comments-placeholder {
+    padding: 1.1rem 1.25rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.75;
+  }
+
+  .placeholder-main {
+    margin: 0;
+  }
+
+  .placeholder-main strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .setup {
+    margin-top: 0.7rem;
+    font-size: 0.86rem;
+  }
+
+  .setup summary {
+    cursor: pointer;
+    color: var(--text-subtle);
+    font-weight: 500;
+    width: fit-content;
+  }
+
+  .setup summary:hover {
+    color: var(--accent);
+  }
+
+  .setup ol {
+    margin: 0.7rem 0 0.6rem;
+    padding-left: 1.25rem;
+    list-style: decimal;
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .setup code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    padding: 0.1em 0.35em;
+    border-radius: 5px;
+    background: var(--code-inline-bg);
+    color: var(--code-inline-text);
+    border: 1px solid var(--code-inline-border);
+  }
+
+  .setup pre {
+    margin: 0.5rem 0 0;
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    background: #181a22;
+    color: #e6e8ef;
+    overflow-x: auto;
+  }
+
+  .setup pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+
+  .giscus-wrap {
+    min-height: 6rem;
+  }
+</style>

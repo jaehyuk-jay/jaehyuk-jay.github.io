@@ -1,0 +1,20 @@
+---
+import { getSeriesMeta } from '../data/site';
+import { seriesHref } from '../lib/format';
+
+interface Props {
+  series: string;
+  link?: boolean;
+  class?: string;
+}
+
+const { series, link = true, class: className } = Astro.props;
+const meta = getSeriesMeta(series);
+const Tag = link ? 'a' : 'span';
+const href = link ? seriesHref(series) : undefined;
+---
+
+<Tag class:list={['badge', 'badge-series', className]} href={href}>
+  <span class="badge-dot" aria-hidden="true"></span>
+  {meta.name}
+</Tag>

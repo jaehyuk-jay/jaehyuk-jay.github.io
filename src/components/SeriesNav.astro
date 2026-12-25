@@ -1,0 +1,163 @@
+---
+import { getSeriesMeta } from '../data/site';
+import { postHref, seriesHref } from '../lib/format';
+import type { Post } from '../lib/posts';
+import Icon from './Icon.astro';
+
+interface Props {
+  series: string;
+  prev: Post | null;
+  next: Post | null;
+  index: number;
+  total: number;
+}
+
+const { series, prev, next, index, total } = Astro.props;
+const meta = getSeriesMeta(series);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="series-nav" aria-label="시리즈 내비게이션">
+  <div class="series-nav-head">
+    <a href={seriesHref(meta.id)} class="series-overview-link">
+      <span class="badge-dot" aria-hidden="true"></span>
+      {meta.name} 시리즈 전체 보기
+      <Icon name="arrow-right" size={13} />
+    </a>
+    <span class="series-pos mono">{pad(index)} / {pad(total)}</span>
+  </div>
+
+  {
+    (prev || next) && (
+      <div class="nav-grid">
+        {prev ? (
+          <a class="nav-card prev" href={postHref(prev.id)}>
+            <span class="nav-dir">
+              <Icon name="arrow-left" size={14} /> 이전 글 · {pad(index - 1)}
+            </span>
+            <span class="nav-title">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <a class="nav-card next" href={postHref(next.id)}>
+            <span class="nav-dir">
+              다음 글 · {pad(index + 1)} <Icon name="arrow-right" size={14} />
+            </span>
+            <span class="nav-title">{next.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .series-nav {
+    margin-top: 3rem;
+    padding-top: 1.9rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .series-nav-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .series-overview-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.87rem;
+    font-weight: 600;
+    color: var(--accent-strong);
+    border-radius: 8px;
+    padding: 0.15rem 0;
+  }
+
+  .series-overview-link .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .series-overview-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .series-pos {
+    font-size: 0.78rem;
+    color: var(--text-subtle);
+  }
+
+  .nav-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+  }
+
+  .nav-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    transition:
+      transform 0.2s var(--ease),
+      border-color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
+  }
+
+  .nav-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-line);
+    box-shadow: var(--shadow-md);
+  }
+
+  .nav-card.next {
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  .nav-dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-subtle);
+  }
+
+  .nav-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    word-break: keep-all;
+  }
+
+  .nav-card:hover .nav-title {
+    color: var(--accent-strong);
+  }
+
+  @media (max-width: 640px) {
+    .nav-grid {
+      grid-template-columns: 1fr;
+    }
+    .nav-card.next {
+      text-align: left;
+      align-items: flex-start;
+    }
+  }
+</style>

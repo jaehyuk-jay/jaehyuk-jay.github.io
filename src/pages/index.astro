@@ -1,0 +1,471 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+import {
+  collectTags,
+  getPublishedPosts,
+  getReadingMinutes,
+  getSeriesMetaSafe,
+  groupBySeries,
+} from '../lib/posts';
+import { postHref } from '../lib/format';
+import HeroStatusCard from '../components/HeroStatusCard.astro';
+import FeaturedCard from '../components/FeaturedCard.astro';
+import PostCard from '../components/PostCard.astro';
+import SeriesCard from '../components/SeriesCard.astro';
+import Icon from '../components/Icon.astro';
+
+const posts = await getPublishedPosts();
+const tags = collectTags(posts);
+const seriesGroups = groupBySeries(posts, getSeriesMetaSafe);
+const totalMinutes = posts.reduce((sum, post) => sum + getReadingMinutes(post), 0);
+const featured = posts.find((post) => post.data.featured) ?? posts[0] ?? null;
+const latest = posts.filter((post) => post.id !== featured?.id).slice(0, 6);
+const lastPublished = posts[0]?.data.pubDate ?? null;
+const heroHref = featured ? postHref(featured.id) : '/posts/';
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-grid"></div>
+      <div class="hero-dots"></div>
+      <div class="hero-glow"></div>
+    </div>
+
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="hero-eyebrow fade-up">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          안녕하세요, jaehyuk입니다
+        </p>
+
+        <h1 class="hero-title fade-up" style="animation-delay: 40ms">
+          인프라를 만들고,<br />
+          귀찮은 걸 자동화하며<br />
+          겪은 기록.
+        </h1>
+
+        <p class="hero-lead fade-up" style="animation-delay: 80ms">
+          Go·Kubernetes·클라우드 위에서 일하고, 반복되는 일은 AI 에이전트에게 나눠 맡깁니다.
+          잘 풀린 방법보다 막혔던 과정과 고쳐 나간 기록을 남겨요.
+        </p>
+
+        <ul class="hero-chips fade-up" style="animation-delay: 110ms" aria-label="주로 다루는 주제">
+          {
+            SITE.heroTags.map((tag) => (
+              <li class="hero-chip">
+                <span class="chip-dot" aria-hidden="true"></span>
+                {tag}
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="hero-actions fade-up" style="animation-delay: 140ms">
+          <a class="btn btn-primary" href={heroHref}>
+            최신 글 읽기
+            <Icon name="arrow-right" size={16} />
+          </a>
+          <button type="button" class="btn btn-ghost" data-search-open aria-label="글 검색 열기">
+            <Icon name="search" size={16} />
+            글 검색
+            <kbd data-search-kbd>⌘K</kbd>
+          </button>
+          <a class="hero-rss" href="/rss.xml">
+            <Icon name="rss" size={14} />
+            RSS
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <HeroStatusCard
+          totalPosts={posts.length}
+          totalSeries={seriesGroups.length}
+          totalTags={tags.length}
+          totalMinutes={totalMinutes}
+          lastPublished={lastPublished}
+        />
+      </div>
+    </div>
+  </section>
+
+  {
+    featured && (
+      <section class="section featured-section" aria-labelledby="featured-heading">
+        <div class="container">
+          <div class="section-head">
+            <h2 class="section-title" id="featured-heading">
+              이번 호
+            </h2>
+            <a class="section-link" href="/posts/">
+              아카이브 전체 보기
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </div>
+          <FeaturedCard post={featured} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    latest.length > 0 && (
+      <section class="section" aria-labelledby="latest-heading">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" id="latest-heading">
+                최신 글
+              </h2>
+              <p class="section-desc">최근에 쓰고 공개한 경험담이에요.</p>
+            </div>
+            <a class="section-link" href="/posts/">
+              모든 글 보기
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </div>
+          <div class="post-grid">
+            {latest.map((post) => <PostCard post={post} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    seriesGroups.length > 0 && (
+      <section class="section" aria-labelledby="series-heading">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" id="series-heading">
+                시리즈
+              </h2>
+              <p class="section-desc">주제별로 묶어 두어 이어 읽기 좋아요.</p>
+            </div>
+            <a class="section-link" href="/series/">
+              시리즈 전체 보기
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </div>
+          <div class="series-grid">
+            {seriesGroups.map((group) => <SeriesCard group={group} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section how-section" aria-labelledby="how-heading">
+    <div class="container">
+      <div class="how">
+        <div class="how-head">
+          <h2 class="section-title" id="how-heading">이 블로그는 이렇게 만들어요</h2>
+          <p class="section-desc">
+            화려한 장치보다 읽는 데 방해되지 않는 것을 먼저 챙겼어요.
+            <a href="/about/" class="inline-link">소개 보기</a>
+          </p>
+        </div>
+        <dl class="how-list">
+          <div class="how-item">
+            <dt><span class="how-num mono">01</span>정적 빌드, 서버 없음</dt>
+            <dd>Astro 5로 미리 만든 HTML만 GitHub Pages에 올라가요. 검색도 브라우저 안에서 바로 돼요.</dd>
+          </div>
+          <div class="how-item">
+            <dt><span class="how-num mono">02</span>읽기 좋은 타이포그래피</dt>
+            <dd>Pretendard 본문 16~17px·행간 1.82, JetBrains Mono 코드. 다크 모드는 깜빡임 없이 전환돼요.</dd>
+          </div>
+          <div class="how-item">
+            <dt><span class="how-num mono">03</span>사람이 마지막에 검수</dt>
+            <dd>AI는 초안까지만 써요. 사람이 읽고 확인한 글에만 ‘사람 검수 완료’ 배지가 붙어요.</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---------------- Hero ---------------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(2.5rem, 5.6vw, 4.75rem) clamp(2.1rem, 4.4vw, 3.4rem);
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 88% at 64% 14%, #000 10%, transparent 78%);
+    mask-image: radial-gradient(ellipse 80% 88% at 64% 14%, #000 10%, transparent 78%);
+  }
+
+  .hero-dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.3px);
+    background-size: 18px 18px;
+    -webkit-mask-image: radial-gradient(ellipse 48% 58% at 82% 26%, #000 4%, transparent 72%);
+    mask-image: radial-gradient(ellipse 48% 58% at 82% 26%, #000 4%, transparent 72%);
+    opacity: 0.9;
+  }
+
+  .hero-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(46% 54% at 84% 22%, var(--accent-soft), transparent 70%),
+      radial-gradient(34% 40% at 6% 96%, var(--amber-soft), transparent 72%);
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border) 16%, var(--border) 84%, transparent);
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 0 4px var(--amber-soft);
+  }
+
+  .hero-title {
+    font-size: clamp(2.1rem, 1.45rem + 2.75vw, 3.45rem);
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+
+  .hero-lead {
+    margin-top: 1.2rem;
+    max-width: 34rem;
+    color: var(--text-muted);
+    font-size: clamp(1rem, 0.96rem + 0.16vw, 1.08rem);
+    line-height: 1.82;
+  }
+
+  .hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.35rem;
+  }
+
+  .hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.34rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--text-muted);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .chip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .hero-chip:nth-child(2) .chip-dot {
+    background: var(--cobalt);
+  }
+
+  .hero-chip:nth-child(3) .chip-dot {
+    background: var(--amber);
+  }
+
+  .hero-chip:nth-child(5) .chip-dot {
+    background: var(--cobalt);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 1.7rem;
+  }
+
+  .hero-rss {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: 0.25rem;
+    padding: 0.4rem 0.3rem;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-radius: 8px;
+    transition: color 0.18s var(--ease);
+  }
+
+  .hero-rss:hover {
+    color: var(--accent);
+  }
+
+  .hero-side {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .hero-side :global(.status-card) {
+    width: 100%;
+    max-width: 26.5rem;
+  }
+
+  /* ---------------- Sections ---------------- */
+  .featured-section {
+    padding-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19.5rem), 1fr));
+    gap: 1.35rem;
+  }
+
+  .series-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 1.35rem;
+  }
+
+  /* ---------------- How strip ---------------- */
+  .how-section {
+    padding-top: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .how {
+    padding-top: clamp(2.2rem, 4.5vw, 3.25rem);
+    border-top: 1px solid var(--border);
+  }
+
+  .how-head {
+    max-width: 38rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .inline-link {
+    color: var(--accent-strong);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--accent-line);
+    margin-left: 0.2rem;
+    border-radius: 4px;
+  }
+
+  .how-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem 2.25rem;
+  }
+
+  .how-item dt {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .how-num {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--accent-strong);
+    flex: none;
+  }
+
+  .how-item dd {
+    margin: 0.45rem 0 0;
+    padding-left: 1.95rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.78;
+  }
+
+  @media (max-width: 960px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+      gap: 2.2rem;
+    }
+
+    .hero-side {
+      justify-content: flex-start;
+    }
+
+    .hero-side :global(.status-card) {
+      max-width: 30rem;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .how-list {
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .hero {
+      padding-top: 1.9rem;
+    }
+
+    .hero-actions .btn {
+      flex: 1 1 auto;
+    }
+
+    .hero-rss {
+      margin-left: 0;
+    }
+  }
+</style>

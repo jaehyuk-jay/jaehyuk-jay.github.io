@@ -1,0 +1,26 @@
+{
+  "name": "jaehyuk-jay-github-io",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "jay.log — jaehyuk-jay의 개인 기술 블로그 (Astro 5)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint:posts": "node scripts/check-posts.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "4.0.15",
+    "@astrojs/sitemap": "3.7.0",
+    "astro": "5.18.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20.3.0"
+  }
+}

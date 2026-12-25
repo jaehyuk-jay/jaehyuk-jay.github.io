@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostRow from '../../components/PostRow.astro';
+import Icon from '../../components/Icon.astro';
+import { seriesHref } from '../../lib/format';
+import {
+  getReadingMinutes,
+  getSeriesMetaSafe,
+  getVisiblePosts,
+  groupBySeries,
+  type SeriesGroup,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getVisiblePosts();
+  const groups = groupBySeries(posts, getSeriesMetaSafe);
+  return groups.map((group) => ({
+    params: { series: group.meta.id },
+    props: { group, allIds: groups.map((g) => g.meta.id) },
+  }));
+}
+
+interface Props {
+  group: SeriesGroup;
+  allIds: string[];
+}
+
+const { group, allIds } = Astro.props;
+const { meta, posts, totalMinutes } = group;
+const otherGroups = allIds.filter((id) => id !== meta.id).map((id) => getSeriesMetaSafe(id));
+---
+
+<BaseLayout
+  title={`${meta.name} 시리즈`}
+  description={meta.description}
+  canonicalPath={`/series/${meta.id}/`}
+>
+  <header class="page-head">
+    <div class="container">
+      <nav class="back-nav" aria-label="시리즈 목록으로">
+        <a href="/series/" class="back-link">
+          <Icon name="arrow-left" size={14} /> 시리즈 전체 보기
+        </a>
+      </nav>
+      <p class="series-kicker">
+        <span class="kicker-dot" aria-hidden="true"></span>
+        {meta.name}
+      </p>
+      <h1 class="page-title">{meta.title}</h1>
+      <p class="page-lead">{meta.description}</p>
+      <div class="page-meta">
+        <span>{posts.length}편</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>총 {totalMinutes}분</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>발행 순서대로 읽으면 좋아요</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="series-body" aria-label="시리즈 글 목록">
+    <div class="container">
+      <ol class="series-list">
+        {
+          posts.map((post, i) => (
+            <li class="series-item">
+              <PostRow post={post} minutes={getReadingMinutes(post)} part={i + 1} />
+            </li>
+          ))
+        }
+      </ol>
+
+      {
+        otherGroups.length > 0 && (
+          <nav class="other-series" aria-label="다른 시리즈">
+            <p class="other-title">다른 시리즈</p>
+            <ul class="other-list">
+              {otherGroups.map((other) => (
+                <li>
+                  <a class="other-link" href={seriesHref(other.id)}>
+                    <span class="badge-dot" aria-hidden="true"></span>
+                    {other.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .back-nav {
+    margin-bottom: 1.35rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 0.2rem 0.25rem;
+    border-radius: 7px;
+    transition: color 0.18s var(--ease);
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .series-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--accent-strong);
+  }
+
+  .kicker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .series-body {
+    padding-bottom: 1rem;
+  }
+
+  .series-list {
+    display: grid;
+    gap: 0.85rem;
+    counter-reset: none;
+  }
+
+  .other-series {
+    margin-top: 2.5rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .other-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+
+  .other-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .other-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.36rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition:
+      color 0.18s var(--ease),
+      border-color 0.18s var(--ease);
+  }
+
+  .other-link:hover {
+    color: var(--accent-strong);
+    border-color: var(--accent-line);
+  }
+
+  .other-link .badge-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.6;
+  }
+</style>

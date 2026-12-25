@@ -1,0 +1,267 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CoverArt from '../components/CoverArt.astro';
+import Icon from '../components/Icon.astro';
+import { PROJECTS, STATUS_LABEL, type Project } from '../data/projects';
+import { getVisiblePosts } from '../lib/posts';
+import { postHref } from '../lib/format';
+
+const posts = await getVisiblePosts();
+const existingPosts = new Set(posts.map((post) => post.id));
+
+const countByStatus = (status: Project['status']) =>
+  PROJECTS.filter((project) => project.status === status).length;
+
+const statusClass = (status: Project['status']) => {
+  if (status === 'public') return 'badge-public';
+  if (status === 'live') return 'badge-live';
+  return 'badge-neutral';
+};
+---
+
+<BaseLayout
+  title="프로젝트"
+  description="jay.log에서 소개하는 개인 프로젝트 12개. 공개 저장소와 라이브 서비스, 그리고 설명만 공개하는 비공개 프로젝트(concept)를 모았습니다."
+  canonicalPath="/projects/"
+>
+  <header class="page-head">
+    <div class="container">
+      <h1 class="page-title">프로젝트</h1>
+      <p class="page-lead">
+        반복되는 일이 귀찮아서, 혹은 궁금해서 직접 만든 도구들입니다. 공개 저장소와 라이브 서비스를 빼면
+        비공개 저장소라 설명만 공개하는 카드(<span class="mono">private · concept</span>)로 표시했어요.
+      </p>
+      <div class="page-meta">
+        <span>전체 {PROJECTS.length}개</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>public repo {countByStatus('public')}</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>live {countByStatus('live')}</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>private · concept {countByStatus('private')}</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="section projects-section" aria-label="프로젝트 목록">
+    <div class="container">
+      <div class="projects-grid">
+        {
+          PROJECTS.map((project, i) => {
+            const hasPost = project.postSlug ? existingPosts.has(project.postSlug) : false;
+            const externalLinks = (project.links ?? []).filter((link) => link.external);
+            const hasFooter = externalLinks.length > 0 || hasPost;
+            return (
+              <article class:list={['project-card', `tone-${project.tone}`]} aria-labelledby={`proj-${project.id}`}>
+                <div class="p-cover" aria-hidden="true">
+                  <CoverArt scene={project.scene} tone={project.tone} />
+                </div>
+
+                <div class="p-body">
+                  <div class="p-top">
+                    <span class="p-index mono">{String(i + 1).padStart(2, '0')}</span>
+                    <span class:list={['badge', statusClass(project.status)]}>
+                      {project.status === 'private' ? (
+                        <Icon name="lock" size={11} strokeWidth={2} />
+                      ) : (
+                        <span class="badge-dot" aria-hidden="true"></span>
+                      )}
+                      {STATUS_LABEL[project.status]}
+                    </span>
+                    <span class="p-year mono">{project.year}</span>
+                  </div>
+
+                  <h2 class="p-title" id={`proj-${project.id}`}>
+                    {project.name}
+                  </h2>
+                  <p class="p-tagline">{project.tagline}</p>
+                  <p class="p-desc">{project.description}</p>
+
+                  <ul class="p-tags" aria-label="기술 태그">
+                    {project.tags.map((tag) => (
+                      <li class="chip">{tag}</li>
+                    ))}
+                  </ul>
+
+                  {hasFooter ? (
+                    <div class="p-links">
+                      {externalLinks.map((link) => (
+                        <a class="p-link" href={link.href} target="_blank" rel="noopener noreferrer">
+                          {link.label}
+                          <Icon name="external" size={13} />
+                        </a>
+                      ))}
+                      {hasPost && project.postSlug && (
+                        <a class="p-link p-link-post" href={postHref(project.postSlug)}>
+                          <Icon name="book" size={14} />
+                          관련 글 읽기
+                          <Icon name="arrow-right" size={13} />
+                        </a>
+                      )}
+                    </div>
+                  ) : (
+                    <div class="p-links">
+                      <span class="p-private-note">비공개 저장소예요 · 설명만 공개</span>
+                    </div>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .projects-section {
+    padding-top: 0.75rem;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21.5rem), 1fr));
+    gap: 1.35rem;
+  }
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition:
+      transform 0.28s var(--ease),
+      border-color 0.28s var(--ease),
+      box-shadow 0.28s var(--ease);
+  }
+
+  .project-card:hover,
+  .project-card:focus-within {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+    box-shadow: var(--shadow-md);
+  }
+
+  .p-cover {
+    aspect-ratio: 3 / 1;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+    background: #0d1622;
+  }
+
+  .p-cover :global(.cover-art) {
+    transition: transform 0.5s var(--ease);
+  }
+
+  .project-card:hover .p-cover :global(.cover-art) {
+    transform: scale(1.03);
+  }
+
+  .p-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.42rem;
+    padding: 1.05rem 1.25rem 1.25rem;
+  }
+
+  .p-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .p-index {
+    font-size: 0.76rem;
+    color: var(--text-subtle);
+  }
+
+  .p-top .badge {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.16rem 0.52rem;
+  }
+
+  .p-year {
+    margin-left: auto;
+    font-size: 0.72rem;
+    color: var(--text-subtle);
+  }
+
+  .p-title {
+    font-size: 1.26rem;
+    font-weight: 700;
+    line-height: 1.38;
+    letter-spacing: -0.022em;
+    color: var(--text);
+  }
+
+  .p-tagline {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--accent-strong);
+  }
+
+  .p-desc {
+    margin: 0.15rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.78;
+    color: var(--text-muted);
+  }
+
+  .p-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.55rem;
+  }
+
+  .p-tags .chip {
+    font-size: 0.7rem;
+    padding: 0.17rem 0.5rem;
+    background: var(--surface-2);
+    border-color: transparent;
+  }
+
+  .p-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.05rem;
+    margin-top: auto;
+    padding-top: 0.95rem;
+  }
+
+  .p-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-strong);
+    border-radius: 7px;
+    padding: 0.18rem 0.1rem;
+  }
+
+  .p-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .p-link-post {
+    color: var(--text);
+  }
+
+  .p-private-note {
+    font-size: 0.8rem;
+    color: var(--text-subtle);
+  }
+</style>

@@ -1,0 +1,18 @@
+# build & dependencies
+node_modules/
+dist/
+.astro/
+
+# environment & local secrets
+.env
+.env.*
+!.env.example
+scripts/blocklist.local
+
+# editor / os
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+npm-debug.log*

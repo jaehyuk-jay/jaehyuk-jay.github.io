@@ -1,0 +1,189 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  variant?: 'desktop' | 'mobile';
+  class?: string;
+}
+
+const { headings, variant = 'desktop', class: className } = Astro.props;
+const items = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+---
+
+{
+  items.length > 0 && variant === 'desktop' && (
+    <aside class:list={['toc-desktop', className]} aria-label="목차">
+      <p class="toc-title">목차</p>
+      <nav>
+        <ul class="toc-list">
+          {items.map((h) => (
+            <li class={`toc-item depth-${Math.min(Math.max(h.depth, 2), 4)}`}>
+              <a href={`#${h.slug}`} data-toc-link>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  )
+}
+
+{
+  items.length > 0 && variant === 'mobile' && (
+    <details class:list={['toc-mobile', className]}>
+      <summary>
+        <span>목차</span>
+        <span class="toc-mobile-count mono">{items.length}개 섹션</span>
+      </summary>
+      <nav aria-label="목차 (모바일)">
+        <ul class="toc-list">
+          {items.map((h) => (
+            <li class={`toc-item depth-${Math.min(Math.max(h.depth, 2), 4)}`}>
+              <a href={`#${h.slug}`} data-toc-link>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  )
+}
+
+<style>
+  .toc-desktop {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    align-self: start;
+    max-height: calc(100vh - var(--header-h) - 4rem);
+    overflow-y: auto;
+    padding: 0.15rem 0.4rem 1rem 0;
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  .toc-title {
+    margin-bottom: 0.7rem;
+    padding-left: 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.005em;
+  }
+
+  .toc-list {
+    display: grid;
+    gap: 1px;
+    border-left: 1px solid var(--border);
+  }
+
+  .toc-item a {
+    display: block;
+    position: relative;
+    padding: 0.34rem 0.5rem 0.34rem 0.85rem;
+    color: var(--text-subtle);
+    word-break: keep-all;
+    transition:
+      color 0.16s var(--ease),
+      background-color 0.16s var(--ease);
+    border-radius: 0 6px 6px 0;
+  }
+
+  .toc-item a:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .toc-item a.is-active {
+    color: var(--accent-strong);
+    font-weight: 600;
+    background: var(--accent-soft);
+  }
+
+  .toc-item a.is-active::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 5px;
+    bottom: 5px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  .toc-item.depth-3 a {
+    padding-left: 1.55rem;
+    font-size: 0.81rem;
+  }
+
+  .toc-item.depth-4 a {
+    padding-left: 2.2rem;
+    font-size: 0.78rem;
+  }
+
+  .toc-mobile {
+    margin-bottom: 1.6rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .toc-mobile summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    font-size: 0.93rem;
+    font-weight: 600;
+    color: var(--text);
+    list-style: none;
+  }
+
+  .toc-mobile summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc-mobile-count {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--text-subtle);
+  }
+
+  .toc-mobile[open] summary {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toc-mobile .toc-list {
+    margin: 0.4rem 0.65rem 0.65rem;
+    border-left: 0;
+  }
+
+  .toc-mobile .toc-item a {
+    padding: 0.42rem 0.5rem;
+    font-size: 0.9rem;
+    border-radius: 8px;
+  }
+
+  .toc-mobile .toc-item a.is-active::before {
+    display: none;
+  }
+
+  .toc-mobile .toc-item.depth-3 a {
+    padding-left: 1.2rem;
+    font-size: 0.87rem;
+  }
+
+  .toc-mobile .toc-item.depth-4 a {
+    padding-left: 1.8rem;
+    font-size: 0.84rem;
+  }
+</style>

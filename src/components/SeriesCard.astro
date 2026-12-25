@@ -1,0 +1,257 @@
+---
+import { formatDotDate, postHref, seriesHref } from '../lib/format';
+import type { SeriesGroup } from '../lib/posts';
+import Icon from './Icon.astro';
+
+interface Props {
+  group: SeriesGroup;
+  class?: string;
+}
+
+const { group, class: className } = Astro.props;
+const { meta, posts, totalMinutes } = group;
+const preview = posts.slice(0, 3);
+---
+
+<article class:list={['series-card', `tone-${meta.tone}`, className]}>
+  <div class="series-top">
+    <span class="series-name">
+      <span class="series-dot" aria-hidden="true"></span>
+      {meta.name}
+    </span>
+    <span class="series-count mono">{posts.length}편 · {totalMinutes}분</span>
+  </div>
+
+  <h3 class="series-title">
+    <a href={seriesHref(meta.id)}>{meta.title}</a>
+  </h3>
+
+  <p class="series-desc">{meta.description}</p>
+
+  <ol class="series-posts">
+    {
+      preview.map((post, i) => (
+        <li>
+          <a href={postHref(post.id)} class="series-post-link">
+            <span class="series-part mono">{String(i + 1).padStart(2, '0')}</span>
+            <span class="series-post-title">{post.data.title}</span>
+            <time class="series-post-date mono" datetime={post.data.pubDate.toISOString().slice(0, 10)}>
+              {formatDotDate(post.data.pubDate)}
+            </time>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+
+  <a href={seriesHref(meta.id)} class="series-more">
+    시리즈 {posts.length}편 모두 보기
+    <Icon name="arrow-right" size={14} />
+  </a>
+</article>
+
+<style>
+  .series-card {
+    --tone-color: var(--accent);
+    --tone-soft: var(--accent-soft);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.45rem 1.55rem 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition:
+      transform 0.25s var(--ease),
+      border-color 0.25s var(--ease),
+      box-shadow 0.25s var(--ease);
+  }
+
+  .series-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--tone-color), transparent 72%);
+    opacity: 0.85;
+  }
+
+  .series-card.tone-cobalt {
+    --tone-color: var(--cobalt);
+    --tone-soft: var(--cobalt-soft);
+  }
+
+  .series-card.tone-amber {
+    --tone-color: var(--amber);
+    --tone-soft: var(--amber-soft);
+  }
+
+  .series-card.tone-green {
+    --tone-color: var(--success);
+    --tone-soft: var(--success-soft);
+  }
+
+  .series-card:hover,
+  .series-card:focus-within {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--tone-color) 34%, var(--border));
+    box-shadow: var(--shadow-md);
+  }
+
+  .series-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .series-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--tone-color);
+  }
+
+  .series-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tone-color);
+  }
+
+  .series-count {
+    font-size: 0.74rem;
+    color: var(--text-subtle);
+    white-space: nowrap;
+  }
+
+  .series-title {
+    font-size: 1.24rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.024em;
+    text-wrap: balance;
+  }
+
+  .series-title a {
+    color: var(--text);
+  }
+
+  .series-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+
+  .series-card:hover .series-title a {
+    color: var(--tone-color);
+  }
+
+  .series-desc {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  .series-posts {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 1px;
+    margin-top: 0.35rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .series-post-link {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.52rem 0.35rem;
+    margin-inline: -0.35rem;
+    border-radius: 8px;
+    border-bottom: 1px solid var(--border);
+    transition: background-color 0.16s var(--ease);
+  }
+
+  .series-posts li:last-child .series-post-link {
+    border-bottom: 0;
+  }
+
+  .series-post-link:hover {
+    background: var(--surface-2);
+  }
+
+  .series-part {
+    flex: none;
+    font-size: 0.72rem;
+    color: var(--text-subtle);
+  }
+
+  .series-post-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .series-post-link:hover .series-post-title {
+    color: var(--tone-color);
+  }
+
+  .series-post-date {
+    flex: none;
+    font-size: 0.7rem;
+    color: var(--text-subtle);
+  }
+
+  .series-more {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.35rem;
+    width: fit-content;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--tone-color);
+    border-radius: 8px;
+    padding: 0.15rem 0;
+  }
+
+  .series-more:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .series-more svg {
+    transition: transform 0.2s var(--ease);
+  }
+
+  .series-more:hover svg {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 520px) {
+    .series-card {
+      padding: 1.2rem 1.15rem 1.15rem;
+    }
+
+    .series-post-date {
+      display: none;
+    }
+  }
+</style>

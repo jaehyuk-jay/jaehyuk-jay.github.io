@@ -1,0 +1,16 @@
+---
+/**
+ * Astro 페이지에서 직접 쓰는 콜아웃 컴포넌트.
+ * 마크다운 글에서는 `> [!NOTE] ...` 문법(remark-callouts 플러그인)이 같은 스타일을 만들어 냅니다.
+ */
+interface Props {
+  type?: 'note' | 'tip' | 'warning' | 'danger' | 'quote';
+  class?: string;
+}
+
+const { type = 'note', class: className } = Astro.props;
+---
+
+<div class:list={['callout', `callout-${type}`, className]} data-callout={type}>
+  <slot />
+</div>

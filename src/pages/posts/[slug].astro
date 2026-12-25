@@ -1,0 +1,536 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import {
+  formatKoreanDate,
+  isoDate,
+  postHref,
+  seriesHref,
+  tagHref,
+} from '../../lib/format';
+import {
+  getCoverScene,
+  getCoverTone,
+  getReadingStats,
+  getSeriesMetaSafe,
+  getSeriesNeighbors,
+  getVisiblePosts,
+  type Post,
+} from '../../lib/posts';
+import CoverArt from '../../components/CoverArt.astro';
+import SeriesBadge from '../../components/SeriesBadge.astro';
+import ReviewBadge from '../../components/ReviewBadge.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import SeriesNav from '../../components/SeriesNav.astro';
+import Giscus from '../../components/Giscus.astro';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+  const posts = await getVisiblePosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const meta = getSeriesMetaSafe(post.data.series);
+const stats = getReadingStats(post.body ?? '');
+const allPosts = await getVisiblePosts();
+const { prev, next, index, total } = getSeriesNeighbors(post, allPosts);
+
+const updated = post.data.updatedDate;
+const showUpdated = updated && updated.valueOf() !== post.data.pubDate.valueOf();
+const charText = String(stats.chars).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+// 글별 OG 이미지(public/og/<slug>.png)가 있으면 쓰고, 없으면 기본 이미지로 떨어집니다.
+const ogImage = existsSync(join(process.cwd(), 'public', 'og', `${post.id}.png`))
+  ? `/og/${post.id}.png`
+  : '/og-default.png';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (updated ?? post.data.pubDate).toISOString(),
+  inLanguage: 'ko-KR',
+  author: {
+    '@type': 'Person',
+    name: SITE.author.name,
+    url: SITE.author.github,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.title,
+    url: SITE.url,
+  },
+  mainEntityOfPage: new URL(postHref(post.id), SITE.url).href,
+  image: new URL(ogImage, SITE.url).href,
+  keywords: post.data.tags.join(', '),
+  wordCount: stats.chars,
+  timeRequired: `PT${stats.minutes}M`,
+  isPartOf: {
+    '@type': 'Blog',
+    name: SITE.title,
+    url: SITE.url,
+  },
+};
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  ogType="article"
+  publishedTime={post.data.pubDate}
+  modifiedTime={updated}
+  articleTags={post.data.tags}
+  ogImage={ogImage}
+  jsonLd={jsonLd}
+  canonicalPath={`/posts/${post.id}/`}
+>
+  <div class="reading-progress" aria-hidden="true">
+    <span id="reading-progress-bar"></span>
+  </div>
+
+  <article class="post" id="post-article">
+    <div class="container-post">
+      <header class="post-header">
+        <nav class="post-crumbs" aria-label="위치">
+          <a href="/posts/" class="crumb-link">
+            <Icon name="arrow-left" size={13} /> 글 목록
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <a href={seriesHref(meta.id)} class="crumb-link">{meta.name}</a>
+        </nav>
+
+        <div class="post-badges">
+          <SeriesBadge series={post.data.series} />
+          <ReviewBadge reviewed={post.data.reviewed} />
+          {post.data.draft && <span class="badge badge-review">초안 · 개발 미리보기</span>}
+        </div>
+
+        <h1 class="post-title">{post.data.title}</h1>
+        <p class="post-lead">{post.data.description}</p>
+
+        <div class="post-meta">
+          <span class="meta-item">
+            <Icon name="calendar" size={14} />
+            <time class="mono" datetime={isoDate(post.data.pubDate)}>
+              {formatKoreanDate(post.data.pubDate)}
+            </time>
+          </span>
+          {
+            showUpdated && (
+              <span class="meta-item">
+                <Icon name="clock" size={14} />
+                <span>
+                  수정{' '}
+                  <time class="mono" datetime={isoDate(updated)}>
+                    {formatKoreanDate(updated)}
+                  </time>
+                </span>
+              </span>
+            )
+          }
+          <span class="meta-item">
+            <Icon name="clock" size={14} />
+            약 {stats.minutes}분 읽기
+          </span>
+          <span class="meta-item mono">{charText}자</span>
+          <span class="meta-item mono">시리즈 {String(index).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+        </div>
+
+        {
+          post.data.tags.length > 0 && (
+            <ul class="post-tags" aria-label="태그">
+              {post.data.tags.map((tag) => (
+                <li>
+                  <a class="chip" href={tagHref(tag)}>
+                    <span class="chip-hash">#</span>
+                    {tag}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </header>
+
+      <div class="post-cover">
+        <CoverArt scene={getCoverScene(post)} tone={getCoverTone(post)} />
+      </div>
+
+      <div class="post-grid">
+        <div class="post-main">
+          <TableOfContents headings={headings} variant="mobile" />
+          <div class="prose" id="prose">
+            <Content />
+          </div>
+
+          <SeriesNav
+            series={post.data.series}
+            prev={prev}
+            next={next}
+            index={index}
+            total={total}
+          />
+
+          <Giscus />
+        </div>
+
+        <TableOfContents headings={headings} variant="desktop" class="post-toc" />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 80;
+    pointer-events: none;
+  }
+
+  #reading-progress-bar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--accent), var(--cobalt) 58%, var(--amber));
+    border-radius: 0 2px 2px 0;
+    will-change: transform;
+  }
+
+  .post {
+    padding-top: clamp(1.35rem, 3vw, 2.1rem);
+  }
+
+  .post-header {
+    max-width: 50rem;
+  }
+
+  .post-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 1.05rem;
+    font-size: 0.82rem;
+    color: var(--text-subtle);
+  }
+
+  .crumb-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.2rem;
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-weight: 500;
+    transition: color 0.18s var(--ease);
+  }
+
+  .crumb-link:hover {
+    color: var(--accent);
+  }
+
+  .crumb-sep {
+    color: var(--border-strong);
+  }
+
+  .post-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.95rem;
+  }
+
+  .post-title {
+    font-size: clamp(1.8rem, 1.38rem + 1.9vw, 2.55rem);
+    font-weight: 800;
+    line-height: 1.24;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+
+  .post-lead {
+    margin-top: 0.9rem;
+    max-width: 42rem;
+    color: var(--text-muted);
+    font-size: clamp(1.01rem, 0.97rem + 0.16vw, 1.1rem);
+    line-height: 1.82;
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.1rem;
+    margin-top: 1.15rem;
+    font-size: 0.8rem;
+    color: var(--text-subtle);
+    line-height: 1.6;
+  }
+
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    white-space: nowrap;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    list-style: none;
+  }
+
+  .post-cover {
+    aspect-ratio: 2.5 / 1;
+    margin-block: 1.85rem 2.7rem;
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    background: #0d1622;
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 50rem) 13.5rem;
+    gap: 1.5rem 3.5rem;
+    align-items: start;
+  }
+
+  .post-main {
+    min-width: 0;
+  }
+
+  .post-main :global(.toc-mobile) {
+    display: none;
+  }
+
+  @media (max-width: 1120px) {
+    .container-post {
+      width: min(100% - 2.5rem, 50rem);
+    }
+
+    .post-grid {
+      display: block;
+    }
+
+    .post-toc {
+      display: none !important;
+    }
+
+    .post-main :global(.toc-mobile) {
+      display: block;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .container-post {
+      width: min(100% - 1.75rem, 50rem);
+    }
+
+    .post-cover {
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      margin-block: 1.5rem 1.9rem;
+    }
+  }
+</style>
+
+<script>
+  // ---------------------------------------------------------------------------
+  // 1) 읽기 진행률 + 2) 목차 현재 섹션 하이라이트 (하나의 rAF 루프로 묶음)
+  // ---------------------------------------------------------------------------
+  const bar = document.getElementById('reading-progress-bar');
+  const article = document.getElementById('post-article');
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  const headings = Array.from(
+    document.querySelectorAll<HTMLElement>('.prose h2[id], .prose h3[id], .prose h4[id]'),
+  );
+
+  let currentHeadingId = '';
+  let ticking = false;
+
+  const updateProgress = () => {
+    if (!bar || !article) return;
+    const rect = article.getBoundingClientRect();
+    const articleTop = window.scrollY + rect.top;
+    const articleHeight = article.offsetHeight;
+    const scrollable = articleHeight - window.innerHeight + 140;
+    const passed = window.scrollY - articleTop + 90;
+    const progress =
+      scrollable > 0 ? Math.min(1, Math.max(0, passed / scrollable)) : passed > 0 ? 1 : 0;
+    bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+  };
+
+  const updateToc = () => {
+    if (!tocLinks.length || !headings.length) return;
+    const offset = 112;
+    let active = headings[0];
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top <= offset) active = heading;
+      else break;
+    }
+    const atBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atBottom) active = headings[headings.length - 1];
+    if (active.id === currentHeadingId) return;
+    currentHeadingId = active.id;
+
+    let activeLink: HTMLAnchorElement | null = null;
+    for (const link of tocLinks) {
+      let id = link.hash.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        /* keep raw */
+      }
+      const on = id === currentHeadingId;
+      link.classList.toggle('is-active', on);
+      if (on) {
+        link.setAttribute('aria-current', 'location');
+        activeLink = link;
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+
+    // 데스크톱 목차가 길 때 현재 항목을 보이도록 스크롤 (sticky 패널 안에서만)
+    const desktopToc = activeLink?.closest('.toc-desktop');
+    if (activeLink && desktopToc) {
+      const linkRect = activeLink.getBoundingClientRect();
+      const tocRect = desktopToc.getBoundingClientRect();
+      if (linkRect.top < tocRect.top + 24 || linkRect.bottom > tocRect.bottom - 24) {
+        desktopToc.scrollTo({
+          top: desktopToc.scrollTop + (linkRect.top - tocRect.top) - tocRect.height / 2,
+          behavior: 'smooth',
+        });
+      }
+    }
+  };
+
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(() => {
+      ticking = false;
+      updateProgress();
+      updateToc();
+    });
+  };
+
+  if (article) {
+    updateProgress();
+    updateToc();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+  }
+
+  // 모바일 목차에서 링크를 누르면 패널 닫기
+  tocLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      link.closest('details')?.removeAttribute('open');
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // 3) 코드 블록 꾸미기: 언어 라벨 + 복사 버튼 (클릭 시 "복사됨!")
+  // ---------------------------------------------------------------------------
+  const copyText = async (text: string): Promise<boolean> => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const legacy = document as unknown as { execCommand?: (command: string) => boolean };
+        const ok = legacy.execCommand ? legacy.execCommand('copy') : false;
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+  };
+
+  const prose = document.getElementById('prose');
+  if (prose) {
+    prose.querySelectorAll('pre').forEach((pre) => {
+      if (pre.parentElement?.classList.contains('code-block')) return;
+      const code = pre.querySelector('code');
+      if (!code) return;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'code-block';
+      pre.parentNode?.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+
+      const head = document.createElement('div');
+      head.className = 'code-head';
+
+      const lang = (pre.getAttribute('data-language') || 'text').toLowerCase();
+      const langEl = document.createElement('span');
+      langEl.className = 'code-lang';
+      langEl.textContent = lang === 'plaintext' ? 'text' : lang;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy';
+      btn.textContent = '복사';
+      btn.setAttribute('aria-label', '코드 복사');
+
+      let timer: number | undefined;
+      btn.addEventListener('click', async () => {
+        const text = (code.textContent ?? '').replace(/\n$/, '');
+        const ok = await copyText(text);
+        btn.textContent = ok ? '복사됨!' : '복사 실패';
+        btn.classList.toggle('is-copied', ok);
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          btn.textContent = '복사';
+          btn.classList.remove('is-copied');
+        }, 1700);
+      });
+
+      head.append(langEl, btn);
+      wrap.insertBefore(head, pre);
+    });
+
+    // 표는 가로 스크롤 래퍼로 감싸기
+    prose.querySelectorAll('table').forEach((table) => {
+      if (table.parentElement?.classList.contains('table-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      table.parentNode?.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    });
+
+    // 본문 밖으로 나가는 링크는 새 탭으로
+    prose.querySelectorAll<HTMLAnchorElement>('a[href^="http"]').forEach((link) => {
+      link.setAttribute('target', '_blank');
+      link.setAttribute('rel', 'noopener noreferrer');
+    });
+  }
+</script>

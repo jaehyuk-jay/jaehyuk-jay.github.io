@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SeriesCard from '../../components/SeriesCard.astro';
+import { getVisiblePosts, getSeriesMetaSafe, groupBySeries } from '../../lib/posts';
+
+const posts = await getVisiblePosts();
+const groups = groupBySeries(posts, getSeriesMetaSafe);
+const totalMinutes = groups.reduce((sum, group) => sum + group.totalMinutes, 0);
+---
+
+<BaseLayout
+  title="시리즈"
+  description="jay.log의 글을 주제별 시리즈로 묶어 이어 읽기 좋게 정리했습니다."
+  canonicalPath="/series/"
+>
+  <header class="page-head">
+    <div class="container">
+      <h1 class="page-title">시리즈</h1>
+      <p class="page-lead">
+        한 번에 끝나지 않는 주제는 시리즈로 묶어 두었어요. 앞 편의 실패가 다음 편의 전제가 되도록 이어서 썼습니다.
+      </p>
+      <div class="page-meta">
+        <span>{groups.length}개 시리즈</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>{posts.length}편</span>
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>총 {totalMinutes}분</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="section series-section" aria-label="시리즈 목록">
+    <div class="container">
+      {
+        groups.length > 0 ? (
+          <div class="series-grid">
+            {groups.map((group) => (
+              <SeriesCard group={group} />
+            ))}
+          </div>
+        ) : (
+          <p class="empty">아직 정리된 시리즈가 없어요. 첫 글을 기다리는 중입니다.</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .series-section {
+    padding-top: 0.75rem;
+  }
+
+  .series-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 1.35rem;
+  }
+
+  .empty {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+</style>

@@ -1,0 +1,556 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import { SITE } from '../data/site';
+
+const stack = [
+  { label: '언어', items: ['Go', 'Java', 'TypeScript', 'Python'] },
+  { label: '플랫폼', items: ['Kubernetes', 'Docker', 'Linux', 'Cloud'] },
+  { label: '실무', items: ['CI/CD', 'Observability', 'Troubleshooting', 'Automation'] },
+  { label: '요즘 파는 것', items: ['AI Agent', 'MCP', '로컬 자동화', '정적 사이트'] },
+];
+
+const experience = [
+  {
+    period: '2024.11 — 현재',
+    role: '클라우드 플랫폼 백엔드 개발자',
+    detail:
+      '클라우드 인프라 위에서 동작하는 백엔드 서비스를 개발하고 있어요. 반복되는 운영 업무는 직접 만든 도구와 AI 에이전트로 줄이는 편이에요.',
+  },
+  {
+    period: '2024.02 — 2024.11',
+    role: '클라우드 네트워크·가상화 서비스 개발자',
+    detail: '서버 가상화와 클라우드 네트워크 서비스 개발·운영을 경험했어요.',
+  },
+  {
+    period: '2018 — 2024.02',
+    role: '광운대학교 전자통신공학과 · 학사',
+    detail: '졸업 프로젝트로 엣지 서버 간 자율협업을 다뤘어요.',
+  },
+];
+
+const principles = [
+  {
+    title: '가이드보다 경험담',
+    detail:
+      '“~하는 법” 대신 문제 → 가설 → 실패 → 해결 → 배운 것 순서로 씁니다. 실제로 겪은 일의 구체적인 디테일이 남아야 다시 읽을 가치가 생긴다고 믿어요.',
+  },
+  {
+    title: 'AI 초안, 사람 검수',
+    detail:
+      '초안과 다이어그램 초안은 AI가 빠르게 만들 수 있어요. 하지만 사실 확인과 최종 문장의 책임은 사람이 집니다. 아직 검수하지 않은 글에는 ‘AI 초안 · 검수 전’ 배지를 붙여요.',
+  },
+  {
+    title: '민감 정보는 처음부터 제외',
+    detail:
+      '사내 코드·내부 시스템 이름·비공개 주소와 계정·개인 정보는 글에 넣지 않아요. 비공개 프로젝트는 공개해도 되는 설계 개념만 따로 정리합니다.',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: SITE.author.name,
+    alternateName: 'jaehyuk-jay',
+    url: SITE.author.github,
+    jobTitle: '클라우드 백엔드 개발자',
+    knowsAbout: ['Go', 'Kubernetes', 'Cloud', 'AI Agent', 'Automation'],
+  },
+};
+---
+
+<BaseLayout
+  title="소개"
+  description="jay.log를 운영하는 jaehyuk kim의 소개 — 클라우드 백엔드 개발자, 자동화와 AI 에이전트에 대한 기록."
+  canonicalPath="/about/"
+  jsonLd={jsonLd}
+>
+  <header class="page-head">
+    <div class="container">
+      <div class="about-head">
+        <div class="about-head-copy">
+          <p class="about-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            소개
+          </p>
+          <h1 class="page-title">인프라를 만들고,<br />귀찮은 걸 자동화합니다.</h1>
+          <p class="page-lead">
+            안녕하세요, 클라우드 백엔드 개발자 jaehyuk kim입니다. 일하면서 겪은 시행착오와 직접 만든
+            도구 이야기를 <span class="mono">jay.log</span>에 남겨요. 완성된 정답보다 다시 만져 볼 수 있는 기록을
+            좋아합니다.
+          </p>
+        </div>
+
+        <aside class="profile-card" aria-label="프로필 요약">
+          <div class="profile-top">
+            <Logo size={44} class="profile-logo" />
+            <div>
+              <p class="profile-name">jaehyuk kim</p>
+              <p class="profile-handle mono">@jaehyuk-jay</p>
+            </div>
+          </div>
+          <dl class="profile-facts">
+            <div>
+              <dt>하는 일</dt>
+              <dd>클라우드 백엔드 개발</dd>
+            </div>
+            <div>
+              <dt>요즘 관심</dt>
+              <dd>AI 에이전트 · 로컬 자동화 · Kubernetes</dd>
+            </div>
+            <div>
+              <dt>자격</dt>
+              <dd>KCNA · CKAD (Linux Foundation / CNCF)</dd>
+            </div>
+          </dl>
+          <div class="profile-links">
+            <a class="btn btn-primary btn-sm" href={SITE.author.github} target="_blank" rel="noopener noreferrer">
+              <Icon name="github" size={15} /> GitHub
+            </a>
+            <a class="btn btn-ghost btn-sm" href="/rss.xml">
+              <Icon name="rss" size={15} /> RSS
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <section class="section about-section" aria-labelledby="cozy-heading">
+    <div class="container-narrow">
+      <div class="cozy-card">
+        <div class="cozy-head">
+          <h2 class="cozy-title" id="cozy-heading">tokenfire · Hearthlight</h2>
+          <p class="cozy-sub">
+            공개 프로필에 걸어 둔 cozy-card 배지예요. 여러 기기에서 AI와 함께 쓴 토큰을 모아 보여 줍니다.
+          </p>
+        </div>
+        <a
+          class="cozy-picture-link"
+          href={SITE.tokenfireCard.repo}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="tokenfire 원작 저장소로 이동"
+        >
+          <picture id="cozy-picture" class="cozy-picture">
+            <source media="(prefers-color-scheme: dark)" srcset={SITE.tokenfireCard.dark} />
+            <source media="(prefers-color-scheme: light)" srcset={SITE.tokenfireCard.light} />
+            <img
+              src={SITE.tokenfireCard.light}
+              data-light={SITE.tokenfireCard.light}
+              data-dark={SITE.tokenfireCard.dark}
+              alt="tokenfire cozy card: Hearthlight 등급과 지금까지 사용한 AI 토큰 기록"
+              width="880"
+              height="286"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        </a>
+        <p class="cozy-credit">
+          원작 <a href={SITE.tokenfireCard.repo} target="_blank" rel="noopener noreferrer">keemtj/tokenfire</a>에
+          크레딧을 표기하고, 공개 gist로 배지를 자동 갱신하고 있어요.
+        </p>
+      </div>
+
+      <h2 class="about-h2" id="stack-heading">요즘 쓰는 것들</h2>
+      <dl class="stack-grid">
+        {
+          stack.map((group) => (
+            <div class="stack-group">
+              <dt>{group.label}</dt>
+              <dd>
+                <ul>
+                  {group.items.map((item) => (
+                    <li class="chip">{item}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <h2 class="about-h2" id="exp-heading">지나온 길</h2>
+      <ol class="timeline">
+        {
+          experience.map((item) => (
+            <li class="timeline-item">
+              <span class="timeline-period mono">{item.period}</span>
+              <div class="timeline-body">
+                <h3 class="timeline-role">{item.role}</h3>
+                <p class="timeline-detail">{item.detail}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <h2 class="about-h2" id="principles-heading">이 블로그의 원칙</h2>
+      <div class="principles">
+        {
+          principles.map((item, i) => (
+            <div class="principle">
+              <span class="principle-num mono">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="principle-title">{item.title}</h3>
+              <p class="principle-detail">{item.detail}</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="about-cta">
+        <p>글에서 다룬 프로젝트와 도구가 궁금하다면 이어서 볼 수 있어요.</p>
+        <div class="about-cta-links">
+          <a class="btn btn-primary" href="/projects/">프로젝트 보기 <Icon name="arrow-right" size={15} /></a>
+          <a class="btn btn-ghost" href="/posts/">글 아카이브</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.8fr);
+    gap: clamp(1.75rem, 4.5vw, 3.5rem);
+    align-items: start;
+  }
+
+  .about-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--accent-strong);
+  }
+
+  .kicker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .profile-card {
+    padding: 1.25rem 1.3rem 1.3rem;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .profile-top {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding-bottom: 0.95rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .profile-logo {
+    border-radius: 12px;
+    box-shadow: 0 10px 22px -12px rgba(15, 118, 110, 0.55);
+  }
+
+  .profile-name {
+    font-size: 1.04rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .profile-handle {
+    font-size: 0.78rem;
+    color: var(--text-subtle);
+    margin-top: 0.1rem;
+  }
+
+  .profile-facts {
+    display: grid;
+    gap: 0.65rem;
+    padding-block: 0.95rem;
+  }
+
+  .profile-facts div {
+    display: grid;
+    grid-template-columns: 4.4rem minmax(0, 1fr);
+    gap: 0.6rem;
+    align-items: baseline;
+  }
+
+  .profile-facts dt {
+    font-size: 0.78rem;
+    color: var(--text-subtle);
+  }
+
+  .profile-facts dd {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+  }
+
+  .btn-sm {
+    padding: 0.52rem 0.85rem;
+    font-size: 0.85rem;
+    border-radius: 10px;
+  }
+
+  .about-section {
+    padding-top: 2.4rem;
+  }
+
+  .cozy-card {
+    padding: 1.4rem 1.5rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .cozy-title {
+    font-size: 1.22rem;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    line-height: 1.4;
+  }
+
+  .cozy-sub {
+    margin-top: 0.3rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.75;
+  }
+
+  .cozy-picture-link {
+    display: block;
+    margin-top: 1rem;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    max-width: 100%;
+  }
+
+  .cozy-picture img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .cozy-credit {
+    margin-top: 0.7rem;
+    font-size: 0.82rem;
+    color: var(--text-subtle);
+    line-height: 1.7;
+  }
+
+  .cozy-credit a {
+    color: var(--accent-strong);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--accent-line);
+  }
+
+  .about-h2 {
+    margin-top: 3rem;
+    margin-bottom: 1.15rem;
+    font-size: clamp(1.32rem, 1.2rem + 0.5vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: -0.025em;
+  }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem 1.5rem;
+  }
+
+  .stack-group {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+
+  .stack-group dt {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-subtle);
+    margin-bottom: 0.55rem;
+  }
+
+  .stack-group ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .stack-group .chip {
+    background: var(--surface-2);
+    border-color: transparent;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    padding: 0.24rem 0.6rem;
+  }
+
+  .timeline {
+    display: grid;
+    gap: 1.1rem;
+    border-left: 1px solid var(--border);
+    padding-left: 1.35rem;
+    margin-left: 0.3rem;
+  }
+
+  .timeline-item {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.35rem - 4.5px);
+    top: 0.55rem;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+  }
+
+  .timeline-period {
+    font-size: 0.78rem;
+    color: var(--accent-strong);
+    font-weight: 500;
+  }
+
+  .timeline-role {
+    font-size: 1.04rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .timeline-detail {
+    margin: 0.15rem 0 0;
+    font-size: 0.93rem;
+    line-height: 1.78;
+    color: var(--text-muted);
+  }
+
+  .principles {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .principle {
+    padding: 1.05rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+
+  .principle-num {
+    font-size: 0.75rem;
+    color: var(--accent-strong);
+    font-weight: 500;
+  }
+
+  .principle-title {
+    margin-top: 0.15rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.5;
+  }
+
+  .principle-detail {
+    margin: 0.3rem 0 0;
+    font-size: 0.93rem;
+    line-height: 1.8;
+    color: var(--text-muted);
+  }
+
+  .about-cta {
+    margin-top: 2.6rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .about-cta p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+  }
+
+  .about-cta-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  @media (max-width: 900px) {
+    .about-head {
+      grid-template-columns: 1fr;
+    }
+
+    .profile-card {
+      max-width: 28rem;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .stack-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cozy-card {
+      padding: 1.15rem 1.05rem 1.05rem;
+    }
+  }
+</style>
+
+<script>
+  // cozy-card 그림은 사이트 테마(라이트/다크)에 맞춰 라이트/다크 SVG를 바꿔 끼웁니다.
+  const picture = document.getElementById('cozy-picture') as HTMLPictureElement | null;
+  if (picture) {
+    const img = picture.querySelector('img');
+    const sources = Array.from(picture.querySelectorAll('source'));
+    sources.forEach((source) => source.remove());
+    if (img) {
+      const syncCozy = () => {
+        const dark = document.documentElement.classList.contains('dark');
+        const next = (dark ? img.dataset.dark : img.dataset.light) ?? '';
+        if (next && img.src !== next) img.src = next;
+      };
+      syncCozy();
+      document.addEventListener('themechange', syncCozy);
+    }
+  }
+</script>

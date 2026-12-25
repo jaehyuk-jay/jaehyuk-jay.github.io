@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  reviewed: boolean;
+  class?: string;
+}
+
+const { reviewed, class: className } = Astro.props;
+---
+
+<span
+  class:list={['badge', reviewed ? 'badge-reviewed' : 'badge-review', className]}
+  title={reviewed
+    ? '사람이 끝까지 읽고 사실과 문장을 확인한 글입니다.'
+    : 'AI가 작성한 초안으로, 사람의 최종 검수를 기다리고 있습니다.'}
+>
+  {
+    reviewed ? (
+      <Icon name="check" size={12} strokeWidth={2.4} />
+    ) : (
+      <span class="badge-dot" aria-hidden="true"></span>
+    )
+  }
+  {reviewed ? '사람 검수 완료' : 'AI 초안 · 검수 전'}
+</span>

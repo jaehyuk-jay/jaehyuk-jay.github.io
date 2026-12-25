@@ -1,0 +1,35 @@
+---
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 28, class: className } = Astro.props;
+const gid = `logo-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg
+  class={className}
+  width={size}
+  height={size}
+  viewBox="0 0 32 32"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+>
+  <defs>
+    <linearGradient id={gid} x1="2" y1="1" x2="30" y2="31" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#12837A"></stop>
+      <stop offset="0.55" stop-color="#0F766E"></stop>
+      <stop offset="1" stop-color="#0B4F4A"></stop>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="9" fill={`url(#${gid})`}></rect>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="9" stroke="rgba(255,255,255,0.14)"></rect>
+  <circle cx="19.4" cy="7.4" r="2.1" fill="#FCD34D"></circle>
+  <path
+    d="M19 12.2V20.4C19 23.9 16.8 25.7 13.7 25.7C11.9 25.7 10.5 25.1 9.4 24.1"
+    stroke="#FFFFFF"
+    stroke-width="2.7"
+    stroke-linecap="round"
+  ></path>
+</svg>

@@ -1,0 +1,166 @@
+---
+import { NAV, SITE } from '../data/site';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" class="footer-logo" aria-label="jay.log 홈으로">
+          <Logo size={26} />
+          <span class="footer-logo-text">jay<span class="brand-dot">.</span>log</span>
+        </a>
+        <p class="footer-desc">
+          인프라를 만들고, 귀찮은 걸 자동화하며 겪은 기록.<br />
+          AI 초안을 사람이 읽고 검수하며 씁니다.
+        </p>
+      </div>
+
+      <nav class="footer-col" aria-label="둘러보기">
+        <p class="footer-title">둘러보기</p>
+        <ul>
+          {
+            NAV.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-label="연결">
+        <p class="footer-title">연결</p>
+        <ul>
+          <li>
+            <a href={SITE.author.github} target="_blank" rel="noopener noreferrer">
+              <Icon name="github" size={15} /> GitHub
+            </a>
+          </li>
+          <li>
+            <a href="/rss.xml">
+              <Icon name="rss" size={15} /> RSS
+            </a>
+          </li>
+          <li>
+            <a href={SITE.tokenfireCard.repo} target="_blank" rel="noopener noreferrer">
+              <Icon name="external" size={15} /> tokenfire
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {year} {SITE.author.name} · jay.log</p>
+      <p class="footer-build">Astro 5로 정적 빌드 · GitHub Pages</p>
+      <a href="#top" class="to-top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); return false;">
+        맨 위로 <Icon name="arrow-up" size={14} />
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: clamp(3rem, 7vw, 5.5rem);
+    padding-block: 3rem 1.5rem;
+    background: var(--bg-deep);
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    border-radius: 9px;
+  }
+
+  .footer-logo-text {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .brand-dot {
+    color: var(--amber);
+  }
+
+  .footer-desc {
+    margin-top: 0.8rem;
+    line-height: 1.75;
+    font-size: 0.9rem;
+    color: var(--text-subtle);
+  }
+
+  .footer-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.7rem;
+  }
+
+  .footer-col ul {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .footer-col a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.1rem 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    transition: color 0.18s var(--ease);
+  }
+
+  .footer-col a:hover {
+    color: var(--accent);
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-top: 1.25rem;
+    font-size: 0.8rem;
+    color: var(--text-subtle);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .footer-bottom .to-top {
+    font-family: var(--font-sans);
+  }
+
+  @media (max-width: 720px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+    .footer-bottom {
+      justify-content: flex-start;
+    }
+  }
+</style>

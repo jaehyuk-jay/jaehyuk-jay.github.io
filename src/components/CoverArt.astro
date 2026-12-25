@@ -1,0 +1,722 @@
+---
+import type { CoverScene, Tone } from '../data/site';
+
+interface Props {
+  scene?: CoverScene;
+  tone?: Tone;
+  class?: string;
+}
+
+const { scene = 'workflow', tone = 'teal', class: className } = Astro.props;
+---
+
+<div class:list={['cover-art', `tone-${tone}`, `scene-${scene}`, className]} aria-hidden="true">
+  <svg viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    {
+      scene === 'memory' && (
+        <g>
+          <circle cx="850" cy="320" r="250" class="ln-dash" opacity=".5" />
+          <circle cx="850" cy="320" r="190" class="ln" opacity=".32" />
+
+          <text x="70" y="88" class="txt-sm">
+            fact registry / latest wins
+          </text>
+
+          <g transform="rotate(-7 820 250)">
+            <rect x="570" y="150" width="470" height="150" rx="22" class="card" stroke-dasharray="7 7" opacity=".8" />
+            <circle cx="612" cy="198" r="7" class="dim-fill" />
+            <text x="634" y="204" class="txt-sm">
+              archived · supersedes #1042
+            </text>
+            <rect x="612" y="232" width="250" height="10" rx="5" class="bar" opacity=".5" />
+            <rect x="612" y="258" width="170" height="10" rx="5" class="bar" opacity=".35" />
+          </g>
+
+          <g transform="rotate(2.5 840 350)">
+            <rect x="540" y="240" width="490" height="168" rx="24" class="card" />
+            <circle cx="586" cy="290" r="8" class="a-fill" />
+            <text x="606" y="296" class="txt-sm">
+              observed_at 09:12 · source chat
+            </text>
+            <rect x="586" y="324" width="320" height="12" rx="6" class="bar-strong" opacity=".45" />
+            <rect x="586" y="352" width="220" height="12" rx="6" class="bar" opacity=".6" />
+            <rect x="586" y="380" width="150" height="10" rx="5" class="bar" opacity=".4" />
+          </g>
+
+          <g transform="rotate(-2 880 455)">
+            <rect x="600" y="360" width="510" height="190" rx="26" class="card-solid" />
+            <circle cx="650" cy="414" r="10" class="b-fill pulse" />
+            <text x="676" y="421" class="txt txt-a txt-strong">
+              latest wins
+            </text>
+            <text x="1078" y="420" class="txt-sm" text-anchor="end">
+              valid_from 12.22
+            </text>
+            <rect x="650" y="450" width="360" height="14" rx="7" class="bar-strong" opacity=".55" />
+            <rect x="650" y="482" width="270" height="14" rx="7" class="bar-strong" opacity=".4" />
+            <rect x="650" y="514" width="180" height="12" rx="6" class="bar" opacity=".55" />
+          </g>
+
+          <line x1="70" y1="520" x2="590" y2="520" class="ln" />
+          <line x1="110" y1="510" x2="110" y2="530" class="ln" />
+          <line x1="250" y1="510" x2="250" y2="530" class="ln" />
+          <line x1="400" y1="510" x2="400" y2="530" class="ln" />
+          <line x1="545" y1="510" x2="545" y2="530" class="ln" />
+          <circle cx="110" cy="520" r="8" class="node" />
+          <circle cx="250" cy="520" r="9" class="b-fill" />
+          <circle cx="400" cy="520" r="9" class="a-fill" />
+          <circle cx="545" cy="520" r="14" class="a-stroke" />
+          <circle cx="545" cy="520" r="5" class="a-fill pulse" />
+          <text x="110" y="562" class="txt-sm" text-anchor="middle">
+            t-2
+          </text>
+          <text x="250" y="562" class="txt-sm" text-anchor="middle">
+            observed
+          </text>
+          <text x="400" y="562" class="txt-sm" text-anchor="middle">
+            conflict
+          </text>
+          <text x="545" y="562" class="txt-sm txt-a" text-anchor="middle">
+            promote
+          </text>
+          <path d="M562 510 C 588 470, 566 452, 600 446" class="a-stroke" opacity=".75" stroke-dasharray="6 6" />
+        </g>
+      )
+    }
+
+    {
+      scene === 'gateway' && (
+        <g>
+          <circle cx="600" cy="315" r="238" class="ln-dash" opacity=".38" />
+          <text x="70" y="88" class="txt-sm">
+            thin gateway · thick observation
+          </text>
+
+          <g>
+            <circle cx="190" cy="215" r="62" class="card" />
+            <circle cx="190" cy="215" r="42" class="ln-dash" opacity=".7" />
+            <line x1="190" y1="215" x2="168" y2="196" class="ln" />
+            <line x1="190" y1="215" x2="214" y2="232" class="ln" />
+            <line x1="190" y1="215" x2="212" y2="192" class="ln" />
+            <circle cx="190" cy="215" r="10" class="a-fill" />
+            <circle cx="168" cy="196" r="4" class="dim-fill" />
+            <circle cx="214" cy="232" r="4" class="dim-fill" />
+            <circle cx="212" cy="192" r="4" class="b-fill" />
+            <text x="190" y="312" text-anchor="middle" class="txt">
+              agent
+            </text>
+          </g>
+
+          <g>
+            <rect x="430" y="250" width="340" height="110" rx="32" class="card-solid" />
+            <circle cx="474" cy="305" r="7" class="a-fill" />
+            <circle cx="496" cy="305" r="7" class="dim-fill" />
+            <circle cx="518" cy="305" r="7" class="dim-fill" />
+            <text x="540" y="300" class="txt txt-strong">
+              gateway api
+            </text>
+            <text x="540" y="332" class="txt-sm txt-b">
+              POST /actions · wait_for
+            </text>
+          </g>
+
+          <g>
+            <rect x="915" y="120" width="132" height="236" rx="28" class="card" />
+            <rect x="933" y="152" width="96" height="150" rx="12" class="ln" />
+            <rect x="947" y="170" width="68" height="12" rx="6" class="bar" />
+            <rect x="947" y="196" width="46" height="10" rx="5" class="bar" opacity=".7" />
+            <rect x="947" y="232" width="68" height="30" rx="9" class="card-solid" />
+            <circle cx="981" cy="247" r="5" class="a-fill pulse" />
+            <line x1="962" y1="322" x2="1000" y2="322" class="ln" stroke-width="3" stroke-linecap="round" />
+            <text x="981" y="400" text-anchor="middle" class="txt">
+              device
+            </text>
+          </g>
+
+          <path d="M252 215 C 330 215, 360 280, 430 292" class="a-stroke" stroke-dasharray="7 7" opacity=".85" />
+          <circle cx="340" cy="238" r="5" class="b-fill pulse" />
+          <path d="M770 292 C 840 300, 860 238, 915 238" class="a-stroke" stroke-dasharray="7 7" opacity=".85" />
+          <circle cx="845" cy="272" r="5" class="b-fill pulse" />
+
+          <rect x="198" y="486" width="154" height="52" rx="26" class="card" />
+          <text x="275" y="519" text-anchor="middle" class="txt-sm">
+            observe
+          </text>
+          <rect x="392" y="486" width="126" height="52" rx="26" class="card" />
+          <text x="455" y="519" text-anchor="middle" class="txt-sm">
+            act
+          </text>
+          <rect x="558" y="486" width="168" height="52" rx="26" class="card-solid" />
+          <text x="642" y="519" text-anchor="middle" class="txt-sm txt-b">
+            verify · wait_for
+          </text>
+          <rect x="766" y="486" width="130" height="52" rx="26" class="card" />
+          <text x="831" y="519" text-anchor="middle" class="txt-sm">
+            commit
+          </text>
+          <path d="M362 512 h20 m-6 -5 6 5 -6 5" class="ln" />
+          <path d="M528 512 h20 m-6 -5 6 5 -6 5" class="ln" />
+          <path d="M736 512 h20 m-6 -5 6 5 -6 5" class="ln" />
+        </g>
+      )
+    }
+
+    {
+      scene === 'workflow' && (
+        <g>
+          <text x="70" y="88" class="txt-sm">
+            draft → scan → review → merge · no direct push
+          </text>
+
+          <rect x="70" y="200" width="210" height="190" rx="24" class="card" stroke-dasharray="7 7" />
+          <text x="100" y="244" class="txt txt-b txt-strong">
+            01 · draft
+          </text>
+          <rect x="100" y="268" width="150" height="12" rx="6" class="bar-strong" opacity=".55" />
+          <rect x="100" y="294" width="120" height="12" rx="6" class="bar" opacity=".6" />
+          <rect x="100" y="320" width="90" height="12" rx="6" class="bar" opacity=".4" />
+          <rect x="100" y="352" width="86" height="26" rx="13" class="card-solid" />
+          <text x="143" y="370" text-anchor="middle" class="txt-sm txt-a">
+            ai draft
+          </text>
+
+          <rect x="350" y="200" width="210" height="190" rx="24" class="card" />
+          <text x="380" y="244" class="txt txt-a txt-strong">
+            02 · scan
+          </text>
+          <rect x="380" y="268" width="150" height="12" rx="6" class="bar-strong" opacity=".5" />
+          <rect x="380" y="294" width="112" height="12" rx="6" class="bar" opacity=".55" />
+          <rect x="380" y="324" width="126" height="30" rx="9" class="ln" />
+          <text x="392" y="344" class="txt-sm">
+            secret: 0
+          </text>
+          <circle cx="512" cy="358" r="11" class="a-fill" />
+          <path d="M506 358 l4 4 8 -8" class="tick" />
+
+          <rect x="630" y="200" width="210" height="190" rx="24" class="card-solid" />
+          <text x="660" y="244" class="txt txt-a txt-strong">
+            03 · review
+          </text>
+          <circle cx="680" cy="290" r="15" class="ln" />
+          <circle cx="680" cy="285" r="5" class="bar-strong" />
+          <path d="M670 301 c 3 -7 17 -7 20 0" class="bar-strong" />
+          <rect x="708" y="278" width="100" height="11" rx="5" class="bar-strong" opacity=".5" />
+          <rect x="708" y="300" width="70" height="11" rx="5" class="bar" opacity=".6" />
+          <rect x="660" y="334" width="130" height="26" rx="13" class="card" />
+          <text x="725" y="352" text-anchor="middle" class="txt-sm txt-b">
+            human check
+          </text>
+
+          <rect x="910" y="200" width="210" height="190" rx="24" class="card-solid" />
+          <text x="940" y="244" class="txt txt-a txt-strong">
+            04 · merge
+          </text>
+          <line x1="956" y1="290" x2="1074" y2="290" class="ln" stroke-width="2.5" />
+          <path d="M990 290 C 1000 322, 1030 322, 1040 290" class="a-stroke" />
+          <circle cx="956" cy="290" r="7" class="a-fill" />
+          <circle cx="990" cy="312" r="6" class="b-fill" />
+          <circle cx="1074" cy="290" r="7" class="a-fill" />
+          <text x="1015" y="362" text-anchor="middle" class="txt-sm txt-a">
+            main
+          </text>
+
+          <path d="M288 296 h48 m-9 -7 9 7 -9 7" class="ln" />
+          <path d="M568 296 h48 m-9 -7 9 7 -9 7" class="ln" />
+          <path d="M848 296 h48 m-9 -7 9 7 -9 7" class="ln" />
+
+          <rect x="872" y="166" width="8" height="252" rx="4" class="a-fill gate" />
+          <text x="876" y="150" text-anchor="middle" class="txt-sm txt-a">
+            gate
+          </text>
+
+          <line x1="70" y1="536" x2="1130" y2="536" class="ln" />
+          <path d="M630 536 C 660 468, 720 468, 760 478 S 860 498, 930 536" class="a-stroke" opacity=".8" />
+          <circle cx="630" cy="536" r="8" class="node" />
+          <circle cx="760" cy="478" r="7" class="b-fill pulse" />
+          <circle cx="930" cy="536" r="8" class="a-fill" />
+          <circle cx="1050" cy="536" r="6" class="dim-fill" />
+          <text x="1130" y="590" text-anchor="end" class="txt-sm">
+            ai drafts · human merges
+          </text>
+        </g>
+      )
+    }
+
+    {
+      scene === 'cluster' && (
+        <g>
+          <text x="70" y="88" class="txt-sm">
+            cluster · labctl run
+          </text>
+
+          <rect x="462" y="238" width="276" height="150" rx="26" class="card-solid" />
+          <text x="600" y="282" text-anchor="middle" class="txt txt-a txt-strong">
+            control plane
+          </text>
+          <rect x="504" y="302" width="56" height="40" rx="10" class="card" />
+          <rect x="572" y="302" width="56" height="40" rx="10" class="card" />
+          <rect x="640" y="302" width="56" height="40" rx="10" class="card" />
+          <circle cx="532" cy="322" r="5" class="a-fill" />
+          <circle cx="600" cy="322" r="5" class="b-fill" />
+          <circle cx="668" cy="322" r="5" class="dim-fill" />
+
+          <g>
+            <rect x="95" y="105" width="170" height="100" rx="18" class="card" />
+            <rect x="115" y="127" width="30" height="30" rx="7" class="card-solid" />
+            <rect x="153" y="127" width="30" height="30" rx="7" class="card" />
+            <rect x="191" y="127" width="30" height="30" rx="7" class="card" />
+            <circle cx="130" cy="142" r="4" class="a-fill" />
+            <text x="115" y="188" class="txt-sm">
+              node-01
+            </text>
+          </g>
+          <g>
+            <rect x="95" y="265" width="170" height="100" rx="18" class="card" />
+            <rect x="115" y="287" width="30" height="30" rx="7" class="card" />
+            <rect x="153" y="287" width="30" height="30" rx="7" class="card-solid" />
+            <rect x="191" y="287" width="30" height="30" rx="7" class="card" />
+            <circle cx="168" cy="302" r="4" class="a-fill" />
+            <text x="115" y="348" class="txt-sm">
+              node-02
+            </text>
+          </g>
+          <g>
+            <rect x="95" y="425" width="170" height="100" rx="18" class="card" />
+            <rect x="115" y="447" width="30" height="30" rx="7" class="card" />
+            <rect x="153" y="447" width="30" height="30" rx="7" class="card" />
+            <rect x="191" y="447" width="30" height="30" rx="7" class="card-solid" />
+            <circle cx="206" cy="462" r="4" class="b-fill" />
+            <text x="115" y="508" class="txt-sm">
+              node-03
+            </text>
+          </g>
+          <g>
+            <rect x="935" y="105" width="170" height="100" rx="18" class="card" />
+            <rect x="955" y="127" width="30" height="30" rx="7" class="card" />
+            <rect x="993" y="127" width="30" height="30" rx="7" class="card" />
+            <rect x="1031" y="127" width="30" height="30" rx="7" class="card-solid" />
+            <circle cx="1046" cy="142" r="4" class="a-fill" />
+            <text x="955" y="188" class="txt-sm">
+              node-04
+            </text>
+          </g>
+          <g>
+            <rect x="935" y="265" width="170" height="100" rx="18" class="card" />
+            <rect x="955" y="287" width="30" height="30" rx="7" class="card" />
+            <rect x="993" y="287" width="30" height="30" rx="7" class="card-solid" />
+            <rect x="1031" y="287" width="30" height="30" rx="7" class="card" />
+            <circle cx="1008" cy="302" r="4" class="a-fill" />
+            <text x="955" y="348" class="txt-sm">
+              node-05
+            </text>
+          </g>
+          <g>
+            <rect x="935" y="425" width="170" height="100" rx="18" class="card" />
+            <rect x="955" y="447" width="30" height="30" rx="7" class="card" />
+            <rect x="993" y="447" width="30" height="30" rx="7" class="card" />
+            <rect x="1031" y="447" width="30" height="30" rx="7" class="card" />
+            <circle cx="1076" cy="462" r="4" class="dim-fill" />
+            <text x="955" y="508" class="txt-sm">
+              node-06
+            </text>
+          </g>
+
+          <path d="M265 155 C 360 160, 380 250, 462 276" class="ln" />
+          <path d="M265 315 C 340 315, 380 315, 462 315" class="ln" />
+          <path d="M265 475 C 360 470, 380 380, 462 352" class="ln" />
+          <path d="M935 155 C 840 160, 820 250, 738 276" class="ln" />
+          <path d="M935 315 C 860 315, 820 315, 738 315" class="ln" />
+          <path d="M935 475 C 840 470, 820 380, 738 352" class="ln" />
+          <circle cx="360" cy="200" r="4" class="b-fill pulse" />
+          <circle cx="360" cy="315" r="4" class="a-fill" />
+          <circle cx="840" cy="315" r="4" class="a-fill" />
+          <circle cx="840" cy="200" r="4" class="b-fill pulse" />
+        </g>
+      )
+    }
+
+    {
+      scene === 'browser' && (
+        <g>
+          <text x="70" y="88" class="txt-sm">
+            web product · link to settle
+          </text>
+
+          <rect x="290" y="70" width="700" height="420" rx="24" class="ln" opacity=".55" />
+
+          <rect x="80" y="120" width="740" height="430" rx="24" class="card" />
+          <line x1="80" y1="170" x2="820" y2="170" class="ln" />
+          <circle cx="112" cy="145" r="6" class="bar-strong" opacity=".5" />
+          <circle cx="134" cy="145" r="6" class="bar-strong" opacity=".35" />
+          <circle cx="156" cy="145" r="6" class="b-fill" />
+          <rect x="196" y="132" width="360" height="26" rx="13" class="ln" />
+          <text x="216" y="150" class="txt-sm">
+            dutchtrip.kr
+          </text>
+
+          <rect x="120" y="204" width="300" height="22" rx="11" class="bar-strong" opacity=".55" />
+          <rect x="120" y="242" width="220" height="12" rx="6" class="bar" opacity=".6" />
+          <rect x="120" y="280" width="128" height="38" rx="19" class="card-solid" />
+          <text x="184" y="305" text-anchor="middle" class="txt-sm txt-a">
+            open link
+          </text>
+
+          <rect x="120" y="356" width="200" height="150" rx="18" class="card" />
+          <rect x="355" y="356" width="200" height="150" rx="18" class="card-solid" />
+          <rect x="590" y="356" width="200" height="150" rx="18" class="card" />
+          <circle cx="150" cy="388" r="7" class="a-fill" />
+          <circle cx="385" cy="388" r="7" class="b-fill pulse" />
+          <circle cx="620" cy="388" r="7" class="a-fill" />
+          <rect x="140" y="414" width="140" height="11" rx="5" class="bar-strong" opacity=".45" />
+          <rect x="375" y="414" width="120" height="11" rx="5" class="bar-strong" opacity=".45" />
+          <rect x="610" y="414" width="130" height="11" rx="5" class="bar-strong" opacity=".45" />
+          <rect x="140" y="446" width="90" height="10" rx="5" class="bar" opacity=".6" />
+          <rect x="375" y="446" width="70" height="10" rx="5" class="bar" opacity=".6" />
+          <rect x="610" y="446" width="100" height="10" rx="5" class="bar" opacity=".6" />
+          <rect x="140" y="472" width="60" height="10" rx="5" class="bar" opacity=".4" />
+          <rect x="375" y="472" width="80" height="10" rx="5" class="bar" opacity=".4" />
+          <rect x="610" y="472" width="56" height="10" rx="5" class="bar" opacity=".4" />
+
+          <rect x="880" y="250" width="240" height="300" rx="28" class="card-solid" />
+          <rect x="910" y="286" width="110" height="16" rx="8" class="bar-strong" opacity=".55" />
+          <rect x="910" y="316" width="170" height="11" rx="5" class="bar" opacity=".6" />
+          <circle cx="938" cy="366" r="12" class="a-fill" />
+          <circle cx="974" cy="366" r="12" class="b-fill" />
+          <circle cx="1010" cy="366" r="12" class="card" />
+          <rect x="910" y="406" width="180" height="44" rx="14" class="ln" />
+          <text x="1000" y="433" text-anchor="middle" class="txt-sm txt-a">
+            settled
+          </text>
+          <line x1="910" y1="486" x2="1090" y2="486" class="ln" />
+          <circle cx="1090" cy="486" r="8" class="a-fill pulse" />
+        </g>
+      )
+    }
+
+    {
+      scene === 'chart' && (
+        <g>
+          <text x="70" y="88" class="txt-sm">
+            probability · expected cost
+          </text>
+
+          <rect x="70" y="112" width="780" height="438" rx="24" class="card" />
+          <line x1="130" y1="180" x2="790" y2="180" class="ln" opacity=".45" />
+          <line x1="130" y1="250" x2="790" y2="250" class="ln" opacity=".45" />
+          <line x1="130" y1="320" x2="790" y2="320" class="ln" opacity=".45" />
+          <line x1="130" y1="390" x2="790" y2="390" class="ln" opacity=".45" />
+          <line x1="130" y1="460" x2="790" y2="460" class="ln" />
+
+          <path
+            d="M142 438 C 240 430, 280 372, 360 380 S 480 306, 560 288 S 690 214, 778 172 L 778 460 L 142 460 Z"
+            class="a-fill"
+            opacity=".09"
+          />
+          <path
+            d="M142 438 C 240 430, 280 372, 360 380 S 480 306, 560 288 S 690 214, 778 172"
+            class="a-stroke"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+          <circle cx="142" cy="438" r="6" class="dim-fill" />
+          <circle cx="360" cy="380" r="6" class="a-fill" />
+          <circle cx="560" cy="288" r="15" class="a-stroke" />
+          <circle cx="560" cy="288" r="7" class="b-fill pulse" />
+          <circle cx="778" cy="172" r="6" class="a-fill" />
+
+          <rect x="480" y="206" width="160" height="46" rx="13" class="card-solid" />
+          <text x="560" y="236" text-anchor="middle" class="txt txt-a txt-strong">
+            EV 1.24x
+          </text>
+
+          <rect x="890" y="150" width="230" height="310" rx="26" class="card-solid" />
+          <rect x="918" y="182" width="174" height="44" rx="12" class="card" />
+          <text x="1005" y="210" text-anchor="middle" class="txt txt-a">
+            + 12.4%
+          </text>
+          <rect x="918" y="254" width="48" height="44" rx="11" class="card" />
+          <rect x="981" y="254" width="48" height="44" rx="11" class="card" />
+          <rect x="1044" y="254" width="48" height="44" rx="11" class="card" />
+          <rect x="918" y="314" width="48" height="44" rx="11" class="card" />
+          <rect x="981" y="314" width="48" height="44" rx="11" class="card" />
+          <rect x="1044" y="314" width="48" height="44" rx="11" class="b-fill" />
+          <rect x="918" y="374" width="48" height="44" rx="11" class="card" />
+          <rect x="981" y="374" width="48" height="44" rx="11" class="card" />
+          <rect x="1044" y="374" width="48" height="44" rx="11" class="card" />
+          <text x="1005" y="442" text-anchor="middle" class="txt-sm">
+            expected value
+          </text>
+        </g>
+      )
+    }
+
+    {
+      scene === 'server' && (
+        <g>
+          <text x="70" y="88" class="txt-sm">
+            continuous backup · litestream → r2
+          </text>
+
+          <g>
+            <rect x="110" y="112" width="520" height="112" rx="20" class="card" />
+            <circle cx="152" cy="168" r="7" class="a-fill pulse" />
+            <circle cx="176" cy="168" r="7" class="dim-fill" />
+            <text x="200" y="162" class="txt">
+              sqlite · app
+            </text>
+            <text x="200" y="190" class="txt-sm">
+              WAL · 1s interval
+            </text>
+            <line x1="470" y1="140" x2="590" y2="140" class="ln" />
+            <line x1="470" y1="168" x2="590" y2="168" class="ln" />
+            <line x1="470" y1="196" x2="590" y2="196" class="ln" />
+          </g>
+          <g>
+            <rect x="110" y="258" width="520" height="112" rx="20" class="card" />
+            <circle cx="152" cy="314" r="7" class="b-fill" />
+            <circle cx="176" cy="314" r="7" class="dim-fill" />
+            <text x="200" y="308" class="txt">
+              replicator
+            </text>
+            <text x="200" y="336" class="txt-sm">
+              snapshot · restore test
+            </text>
+            <line x1="470" y1="286" x2="590" y2="286" class="ln" />
+            <line x1="470" y1="314" x2="590" y2="314" class="ln" />
+            <line x1="470" y1="342" x2="590" y2="342" class="ln" />
+          </g>
+          <g>
+            <rect x="110" y="404" width="520" height="112" rx="20" class="card" />
+            <circle cx="152" cy="460" r="7" class="a-fill" />
+            <circle cx="176" cy="460" r="7" class="dim-fill" />
+            <text x="200" y="454" class="txt">
+              object storage
+            </text>
+            <text x="200" y="482" class="txt-sm">
+              generations · point in time
+            </text>
+            <line x1="470" y1="432" x2="590" y2="432" class="ln" />
+            <line x1="470" y1="460" x2="590" y2="460" class="ln" />
+            <line x1="470" y1="488" x2="590" y2="488" class="ln" />
+          </g>
+
+          <circle cx="920" cy="315" r="150" class="ln-dash" opacity=".5" />
+          <circle cx="920" cy="315" r="100" class="ln" opacity=".35" />
+          <rect x="830" y="255" width="180" height="120" rx="60" class="card-solid" />
+          <path d="M880 315 l28 28 56 -58" class="a-stroke" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+
+          <path d="M630 168 C 740 168, 760 292, 826 302" class="a-stroke" stroke-dasharray="7 7" opacity=".85" />
+          <circle cx="742" cy="220" r="5" class="b-fill pulse" />
+          <path d="M830 372 C 760 440, 740 468, 630 470" class="ln-dash" />
+          <text x="1130" y="590" text-anchor="end" class="txt-sm">
+            tested restore
+          </text>
+        </g>
+      )
+    }
+  </svg>
+</div>
+
+<style>
+  .cover-art {
+    --art-a: #5eead4;
+    --art-b: #fbbf24;
+    --art-bg-1: #0c1a1e;
+    --art-bg-2: #0d1526;
+    --art-ink: #eaf6f4;
+    --art-line: color-mix(in srgb, var(--art-ink) 26%, transparent);
+    --art-card-line: color-mix(in srgb, var(--art-ink) 15%, transparent);
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    background-color: var(--art-bg-2);
+    background-image:
+      radial-gradient(620px 430px at 82% 16%, color-mix(in srgb, var(--art-a) 26%, transparent), transparent 70%),
+      radial-gradient(520px 380px at 6% 94%, color-mix(in srgb, var(--art-b) 17%, transparent), transparent 70%),
+      linear-gradient(155deg, var(--art-bg-1) 0%, var(--art-bg-2) 100%);
+  }
+
+  .tone-cobalt {
+    --art-a: #93c5fd;
+    --art-b: #fbbf24;
+    --art-bg-1: #0d1424;
+    --art-bg-2: #0e1a33;
+  }
+
+  .tone-amber {
+    --art-a: #fcd34d;
+    --art-b: #5eead4;
+    --art-bg-1: #1a140b;
+    --art-bg-2: #10131d;
+  }
+
+  .tone-green {
+    --art-a: #86efac;
+    --art-b: #fbbf24;
+    --art-bg-1: #0b1914;
+    --art-bg-2: #0d1621;
+  }
+
+  .cover-art::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(color-mix(in srgb, var(--art-ink) 17%, transparent) 1px, transparent 1.4px),
+      linear-gradient(to right, color-mix(in srgb, var(--art-ink) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--art-ink) 6%, transparent) 1px, transparent 1px);
+    background-size:
+      22px 22px,
+      88px 88px,
+      88px 88px;
+    background-position:
+      0 0,
+      12px 12px,
+      12px 12px;
+    -webkit-mask-image: radial-gradient(125% 115% at 50% 42%, #000 42%, transparent 100%);
+    mask-image: radial-gradient(125% 115% at 50% 42%, #000 42%, transparent 100%);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  .cover-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 20%, transparent 76%, rgba(0, 0, 0, 0.3));
+    pointer-events: none;
+  }
+
+  .cover-art svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  svg :global(.ln) {
+    fill: none;
+    stroke: var(--art-line);
+    stroke-width: 1.6;
+  }
+
+  svg :global(.ln-dash) {
+    fill: none;
+    stroke: var(--art-line);
+    stroke-width: 1.6;
+    stroke-dasharray: 5 7;
+  }
+
+  svg :global(.card) {
+    fill: color-mix(in srgb, #ffffff 6%, transparent);
+    stroke: var(--art-card-line);
+    stroke-width: 1.6;
+  }
+
+  svg :global(.card-solid) {
+    fill: color-mix(in srgb, var(--art-a) 9%, #0d1420);
+    stroke: color-mix(in srgb, var(--art-a) 52%, transparent);
+    stroke-width: 1.8;
+  }
+
+  svg :global(.node) {
+    fill: #0d1622;
+    stroke: var(--art-line);
+    stroke-width: 2;
+  }
+
+  svg :global(.a-stroke) {
+    fill: none;
+    stroke: var(--art-a);
+    stroke-width: 2.2;
+  }
+
+  svg :global(.b-stroke) {
+    fill: none;
+    stroke: var(--art-b);
+    stroke-width: 2.2;
+  }
+
+  svg :global(.a-fill) {
+    fill: var(--art-a);
+  }
+
+  svg :global(.b-fill) {
+    fill: var(--art-b);
+  }
+
+  svg :global(.dim-fill) {
+    fill: color-mix(in srgb, var(--art-ink) 24%, transparent);
+  }
+
+  svg :global(.bar) {
+    fill: color-mix(in srgb, var(--art-ink) 22%, transparent);
+  }
+
+  svg :global(.bar-strong) {
+    fill: color-mix(in srgb, var(--art-ink) 42%, transparent);
+  }
+
+  svg :global(.tick) {
+    fill: none;
+    stroke: #0d1420;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  svg :global(.txt) {
+    font-family: var(--font-mono);
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    fill: color-mix(in srgb, var(--art-ink) 84%, transparent);
+  }
+
+  svg :global(.txt-strong) {
+    font-weight: 600;
+    font-size: 20px;
+  }
+
+  svg :global(.txt-sm) {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 400;
+    fill: color-mix(in srgb, var(--art-ink) 56%, transparent);
+  }
+
+  svg :global(.txt-a) {
+    fill: var(--art-a);
+  }
+
+  svg :global(.txt-b) {
+    fill: var(--art-b);
+  }
+
+  svg :global(.pulse) {
+    animation: art-pulse 3.4s ease-in-out infinite;
+  }
+
+  svg :global(.gate) {
+    opacity: 0.9;
+  }
+
+  @keyframes art-pulse {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .scene-memory,
+  .scene-gateway,
+  .scene-workflow {
+    /* 장면별 기본 비율은 부모(aspect-ratio)가 정합니다 */
+  }
+</style>

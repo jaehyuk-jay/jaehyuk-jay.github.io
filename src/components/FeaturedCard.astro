@@ -1,0 +1,223 @@
+---
+import { formatKoreanDate, isoDate, postHref } from '../lib/format';
+import { getCoverScene, getCoverTone, getReadingMinutes, type Post } from '../lib/posts';
+import CoverArt from './CoverArt.astro';
+import Icon from './Icon.astro';
+import ReviewBadge from './ReviewBadge.astro';
+import SeriesBadge from './SeriesBadge.astro';
+
+interface Props {
+  post: Post;
+  minutes?: number;
+  class?: string;
+}
+
+const { post, minutes = getReadingMinutes(post), class: className } = Astro.props;
+const href = postHref(post.id);
+---
+
+<article class:list={['featured', className]} aria-labelledby="featured-title">
+  <div class="featured-text">
+    <div class="featured-top">
+      <span class="featured-flag">
+        <span class="flag-dot" aria-hidden="true"></span>
+        대표 글
+      </span>
+      <SeriesBadge series={post.data.series} />
+    </div>
+
+    <h3 class="featured-title" id="featured-title">
+      <a href={href}>{post.data.title}</a>
+    </h3>
+
+    <p class="featured-desc">{post.data.description}</p>
+
+    <div class="featured-meta">
+      <time class="mono" datetime={isoDate(post.data.pubDate)}>{formatKoreanDate(post.data.pubDate)}</time>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span class="mono">{minutes}분 읽기</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <ReviewBadge reviewed={post.data.reviewed} />
+    </div>
+
+    <span class="featured-cta" aria-hidden="true">
+      글 읽기
+      <Icon name="arrow-right" size={16} />
+    </span>
+  </div>
+
+  <div class="featured-cover">
+    <CoverArt scene={getCoverScene(post)} tone={getCoverTone(post)} />
+  </div>
+</article>
+
+<style>
+  .featured {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    min-height: 25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 0.3s var(--ease),
+      border-color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+
+  .featured:hover,
+  .featured:focus-within {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
+    box-shadow: var(--shadow-lg);
+  }
+
+  .featured-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: clamp(1.5rem, 3.2vw, 2.6rem);
+    padding-right: clamp(1.5rem, 2.6vw, 2rem);
+  }
+
+  .featured-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .featured-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.24rem 0.62rem;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-line);
+    color: var(--amber-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .flag-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+
+  .featured-title {
+    font-size: clamp(1.55rem, 1.25rem + 1.1vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  .featured-title a {
+    color: var(--text);
+    transition: color 0.18s var(--ease);
+  }
+
+  .featured-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+
+  .featured:hover .featured-title a {
+    color: var(--accent-strong);
+  }
+
+  .featured-desc {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.99rem;
+    line-height: 1.82;
+    max-width: 34rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .featured-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.55rem;
+    font-size: 0.79rem;
+    color: var(--text-subtle);
+    line-height: 1.5;
+  }
+
+  .meta-sep {
+    color: var(--border-strong);
+  }
+
+  .featured-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 0.9rem;
+    font-size: 0.93rem;
+    font-weight: 600;
+    color: var(--accent-strong);
+  }
+
+  .featured-cta svg {
+    transition: transform 0.22s var(--ease);
+  }
+
+  .featured:hover .featured-cta svg {
+    transform: translateX(4px);
+  }
+
+  .featured-cover {
+    position: relative;
+    min-height: 100%;
+    background: #0d1622;
+  }
+
+  .featured-cover :global(.cover-art) {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .featured:hover .featured-cover :global(.cover-art) {
+    transform: scale(1.025);
+  }
+
+  @media (max-width: 860px) {
+    .featured {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .featured-cover {
+      order: -1;
+      min-height: 0;
+      aspect-ratio: 16 / 8.6;
+    }
+
+    .featured-text {
+      padding: 1.35rem 1.35rem 1.5rem;
+    }
+
+    .featured-cta {
+      margin-top: 0.3rem;
+    }
+  }
+</style>
