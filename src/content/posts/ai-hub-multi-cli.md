@@ -2,7 +2,7 @@
 title: "구독 중인 AI 코딩 CLI 네 개를 한 대화 창에 모으기 — AI Hub 설계기"
 description: "설계는 A, 구현은 B, 리뷰는 C에게 맡기려고 오가며 복사하던 답변을 없앤 Electron 앱을 만든 기록."
 pubDate: 2026-12-24
-updatedDate: 2026-12-26
+updatedDate: 2026-12-29
 tags: ["Electron", "TypeScript", "AI Agent", "Developer Tools", "SQLite"]
 series: "dev-tools"
 featured: false
@@ -46,7 +46,7 @@ CLI는 이미 구독하고 있었어요. API 키를 새로 발급받거나 종�
 
 ```text
 프로젝트 폴더/
-  AGENTS.md        원본 프로젝트 지식 (CLAUDE.md, GEMINI.md는 연결만)
+  AGENTS.md        원본 프로젝트 지식 (CLAUDE.md는 @AGENTS.md로 연결, 자동 로드가 안 되는 CLI는 첫 턴에 직접 주입)
   .ai-hub/         decisions.md · plan/ · handoff/ · tmp/
   허브 SQLite      projects · threads · turns · review_findings · handoffs
 ```

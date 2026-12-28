@@ -1,8 +1,8 @@
 ---
-title: "자동 매매는 하지 않아요 — ETF 리밸런싱 가이드를 SQLite + Litestream으로 직접 호스팅한 기록"
-description: "결정론 알고리즘이 가이드를 계산하고 LLM은 설명만 하는 개인 ETF 리밸런싱 앱을 FastAPI·SQLite·Litestream·Cloudflare R2/Tunnel 자가 호스팅으로 묶은 기록."
+title: "자동 매매는 하지 않아요 — ETF 리밸런싱 가이드의 SQLite·Litestream 백업 설계"
+description: "결정론 알고리즘이 가이드를 계산하고 LLM은 설명만 하는 ETF 리밸런싱 앱을 FastAPI·SQLite·Litestream·Cloudflare R2/Tunnel로 굴리기 전까지 마친 설계 기록."
 pubDate: 2026-04-30
-updatedDate: 2026-12-26
+updatedDate: 2026-12-29
 tags: ["FastAPI", "SQLite", "Litestream", "Cloudflare R2", "Self-hosting"]
 series: "self-hosting"
 featured: false
@@ -12,7 +12,7 @@ authoring: "ai-assisted"
 repoVisibility: "private"
 ---
 
-> 한 줄 요약: 매수 수량은 코드가 계산하고 LLM은 설명만 해요. 단일 노드 VM에서 SQLite를 Litestream으로 R2에 복제하며 직접 굴리는 구조를 정리했어요.
+> 한 줄 요약: 매수 수량은 코드가 계산하고 LLM은 설명만 해요. 단일 노드 VM에서 SQLite를 Litestream으로 R2에 복제해 직접 굴리기 위한 구조를 정리했어요.
 
 ## "자동 매매는 절대 안 한다"를 첫 줄에 둔 이유
 
@@ -24,14 +24,17 @@ repoVisibility: "private"
 
 목표 비중, 적립 일정, 리밸런싱 밴드, 위성주 한도, 낙폭 트리거는 시간이 지나면 바뀌어요. 코드에 박으면 정책 변경이 재배포가 되고, 과거 결정을 그때 정책으로 평가할 수 없어요. 그래서 YAML 파일로 Git에 두고, 활성화할 때 DB에 `raw_yaml`과 `activated_at`/`deactivated_at`을 기록해요.
 
+아래 YAML은 형식만 보여 주는 예시이고 실제 운용 종목·비중·금액과는 다릅니다.
+
 ```yaml
-version: "2026-04"
+version: "YYYY-MM"
 target_weights:
-  - { ticker: VTI, weight: 0.25, role: CORE }
-  - { ticker: QQQ, weight: 0.30, role: CORE }
+  - { ticker: CORE_A, weight: 0.15, role: CORE }
+  - { ticker: CORE_B, weight: 0.25, role: CORE }
+  - { ticker: SATELLITE_A, weight: 0.10, role: SATELLITE }
   ...
-rebalance_rules: { band_pct: 0.05, review_months: [6, 12] }
-dca_schedule: { days_of_month: [5, 20], monthly_amount_krw: 1000000 }
+rebalance_rules: { band_pct: 0.10, review_months: [3, 9] }
+dca_schedule: { days_of_month: [1, 15], monthly_amount_krw: 300000 }
 ```
 
 정책 버전은 불변이라 고치지 않고 새 버전을 추가해요. 모든 거래와 스냅샷이 그 시점 `policy_version_id`를 참조하고, 화면에서는 두 버전의 diff를 볼 수 있어요. 거래는 불변 원장이어서 잘못 입력하면 수정 대신 취소 거래로 정정하고, 보유 수량과 평가금액은 언제든 거래를 리플레이해 다시 만들 수 있어요.
@@ -45,7 +48,7 @@ dca_schedule: { days_of_month: [5, 20], monthly_amount_krw: 1000000 }
 | SQLite + Litestream + R2 | 파일 하나, 실시간 WAL 복제, R2 무료 티어(10GB, 이그레스 무료) |
 | 매니지드 PostgreSQL | 오버엔지니어링, 외부 의존 |
 | Turso(매니지드 SQLite) | 외부 서비스 락인 |
-| DuckDB | 분석엔 강하지만 트랜잭션이 약함 |
+| DuckDB | 분석엔 강하지만 단일 사용자 OLTP에는 과하고, 백업·복제 선택지가 적음 |
 
 Litestream이 `/data/pf.db`의 WAL을 Cloudflare R2 버킷으로 스트리밍해요. 보존은 720시간(30일), 스냅샷 간격은 24시간이에요. 부팅 순서는 복원 → 마이그레이션 → 정책 시드 → API 시작이에요.
 
@@ -57,7 +60,9 @@ python -m pfguide.cli.seed_policy_if_missing
 exec uvicorn pfguide.main:app --host 0.0.0.0 --port 8000
 ```
 
-## 세 컨테이너와 파일 하나면 충분해요
+## 목표 구성: 세 컨테이너와 파일 하나
+
+아래 그림은 VM에 올렸을 때의 목표 구성이에요. 지금은 코드와 배포 문서를 마친 배포 전 단계예요.
 
 ```text
 [브라우저] ── HTTPS ──▶ [Cloudflare Tunnel]
